@@ -1,0 +1,61 @@
+//imports
+const express = require("express");
+// const mongoose = require("mongoose");
+const cookieParser = require("cookie-parser");
+const morgan = require('morgan');
+const cors = require("cors");
+
+//imports from files
+const commonRoutes = require("./routes/commonRoutes");
+// const { auth } = require("./middlewares/authMiddleware");
+//----------------------------------------------------
+
+require("dotenv").config();
+const app = express();
+
+//***********************middlwares********************** */
+// cors to allow cross-origin requests from the frontend
+app.use(cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true
+}));
+
+// morgan for logging requests in development mode
+// app.use(morgan('combined')); // for production
+app.use(morgan('dev')); // for development
+
+// express.json() to parse JSON bodies
+app.use(express.json());
+
+// server static files from the public directory
+app.use("/assets", express.static("public"));
+
+// cookieParser to parse cookies
+app.use(cookieParser());
+
+//routes
+app.use("/api", commonRoutes);
+
+app.use((req, res) => {
+    res.status(404).json({error: "Route not found"});
+})
+//database connection
+// mongoose
+//     .connect(process.env.MONGO_URI)
+//     .then((result) => {
+
+//     })
+//     .catch((err) => {
+//         console.log(err);
+//     });
+
+//server
+app.listen(process.env.PORT, () => {
+    console.log(`Server is running on port ${process.env.PORT}`);
+});
+
+// app.listen(process.env.PORT, '0.0.0.0', () => {
+//     console.log(
+//         `connected to database and listening on port ${process.env.PORT}`
+//     );
+// });

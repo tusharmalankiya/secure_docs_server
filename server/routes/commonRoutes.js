@@ -1,0 +1,14 @@
+const express = require("express");
+const router = express.Router();
+
+const commonControllers = require("./../controllers/commonControllers");
+
+// get routes
+router.get("/", commonControllers.getHomePage);
+
+
+router.get("/ping", (req, res)=>{
+    res.status(200).json({message:"pingged"});
+})
+
+module.exports = router;
