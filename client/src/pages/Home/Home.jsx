@@ -93,7 +93,7 @@ const Home = () => {
         zIndex: 1000,
     }
 
-    console.log(imagesData);
+    // console.log(imagesData);
 
     if (loading) {
         return (
