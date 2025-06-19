@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import gre from './gre.png';
 import './Home.css';
 import axios from 'axios';
 import { getSecureImagesAPI } from '../../utils/APIs'; // Adjust the import path as necessary
@@ -144,7 +143,7 @@ const Home = () => {
                 alt="Page 3"
             /> */}
             {/* Transparent overlay blocks all mouse interactions */}
-            {/* <div style={overlayStyle} /> */}
+            <div style={overlayStyle} />
         </div>
     )
 }

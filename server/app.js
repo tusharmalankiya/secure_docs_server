@@ -35,7 +35,7 @@ app.use("/assets", express.static("assets"));
 app.use(cookieParser());
 
 //routes
-app.use("/api/get-secure-images", commonRoutes);
+app.use("/api", commonRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
 app.use((req, res) => {
@@ -52,7 +52,7 @@ app.use((req, res) => {
 //     });
 
 //server
-app.listen(process.env.PORT, () => {
+app.listen(process.env.PORT, '0.0.0.0',  () => {
     console.log(`Server is running on port ${process.env.PORT}`);
 });
 

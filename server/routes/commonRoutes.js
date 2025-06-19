@@ -4,7 +4,7 @@ const router = express.Router();
 const commonControllers = require("./../controllers/commonControllers");
 
 // get routes
-router.get("/", commonControllers.getSecureImages);
+router.get("/get-secure-images", commonControllers.getSecureImages);
 
 
 router.get("/ping", (req, res)=>{
