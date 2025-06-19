@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import styles from './Login.module.css'; // import CSS module
 import { useNavigate } from 'react-router-dom';
+import { loginAPI } from '../../utils/APIs';
 
 const Login = () => {
     const navigate = useNavigate();
@@ -25,16 +26,17 @@ const Login = () => {
     const handleSubmit = async e => {
         e.preventDefault();
 
-        localStorage.setItem('token', 'loggedIn'); // Clear any existing token
-         navigate('/dashboard/');
+        // localStorage.setItem('token', 'loggedIn'); // Clear any existing token
+        //  navigate('/dashboard/');
         try {
-            const res = await fetch('/api/auth/login', {
+            const res = await fetch(`${loginAPI}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData)
             });
 
             const data = await res.json();
+            console.log('Response:', data);
             if (!res.ok) throw new Error(data.message || 'Login failed');
 
             localStorage.setItem('token', data.token);

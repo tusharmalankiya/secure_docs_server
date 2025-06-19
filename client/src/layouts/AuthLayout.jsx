@@ -6,7 +6,7 @@ const AuthLayout = () => {
   return (
     <div className={styles.authWrapper}>
       <header className={styles.header}>
-        <h1>YourApp</h1>
+        <h1>SecureServer</h1>
       </header>
       <main className={styles.main}>
         <Outlet /> {/* This renders child routes like login, signup, dashboard */}

@@ -40,9 +40,11 @@ const Dashboard = () => {
     setSuccess(null);
 
     try {
+      const token = localStorage.getItem('token');
       const response = await axios.post(`${uploadAPI}`, formData, {
         headers: {
-          'Content-Type': 'multipart/form-data'
+          'Content-Type': 'multipart/form-data',
+          Authorization: `Bearer ${token}`
         }
       });
       console.log(response.data);
@@ -51,11 +53,12 @@ const Dashboard = () => {
       setError("Error uploading files. Please try again.");
     } finally {
       setUploading(false);
+      setFiles([]); // Clear files after upload
     }
   };
 
   return (
-     <div className="upload-container">
+    <div className="upload-container">
       <h2>Upload Documents</h2>
 
       <input
@@ -72,7 +75,7 @@ const Dashboard = () => {
           ))}
         </ul>
       )}
-      
+
       <button
         onClick={handleUpload}
         className="upload-btn"

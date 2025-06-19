@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import styles from './Signup.module.css';
 import { useNavigate } from 'react-router-dom';
+import { signUpAPI } from '../../utils/APIs';
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -15,13 +16,14 @@ const Signup = () => {
     e.preventDefault();
 
     try {
-      const res = await fetch('/api/auth/register', {
+      const res = await fetch(`${signUpAPI}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
       });
 
       const data = await res.json();
+      console.log('Response:', data);
       if (!res.ok) throw new Error(data.message || 'Signup failed');
 
       localStorage.setItem('token', data.token);

@@ -1,6 +1,8 @@
+require("dotenv").config();
+
 //imports
 const express = require("express");
-// const mongoose = require("mongoose");
+const mongoose = require("mongoose");
 const cookieParser = require("cookie-parser");
 const morgan = require('morgan');
 const cors = require("cors");
@@ -8,10 +10,10 @@ const cors = require("cors");
 //imports from files
 const commonRoutes = require("./routes/commonRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
+const authRoutes = require("./routes/authRoutes");
 // const { auth } = require("./middlewares/authMiddleware");
 //----------------------------------------------------
 
-require("dotenv").config();
 const app = express();
 
 //***********************middlwares********************** */
@@ -36,25 +38,26 @@ app.use(cookieParser());
 
 //routes
 app.use("/api", commonRoutes);
+app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
 app.use((req, res) => {
-    res.status(404).json({error: "Route not found"});
+    res.status(404).json({ error: "Route not found" });
 })
 //database connection
-// mongoose
-//     .connect(process.env.MONGO_URI)
-//     .then((result) => {
+mongoose
+    .connect(process.env.MONGO_URI)
+    .then((result) => {
+        //server
+        app.listen(process.env.PORT, '0.0.0.0', () => {
+            console.log(`Server is running on port ${process.env.PORT}`);
+        });
+    })
+    .catch((err) => {
+        console.log(err);
+    });
 
-//     })
-//     .catch((err) => {
-//         console.log(err);
-//     });
 
-//server
-app.listen(process.env.PORT, '0.0.0.0',  () => {
-    console.log(`Server is running on port ${process.env.PORT}`);
-});
 
 // app.listen(process.env.PORT, '0.0.0.0', () => {
 //     console.log(

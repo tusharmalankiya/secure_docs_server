@@ -6,15 +6,15 @@ const userSchema = new mongoose.Schema(
         username: {
             type: String,
             required: [true, "please enter username"],
-            unique: true,
-            lowercase: true,
+            // unique: true,
+            // lowercase: true,
             maxLength: [20, "username should not be more than 20 characters"],
         },
 
         password: {
             type: String,
             required: [true, "please enter a password"],
-            minLength: [8, "please enter at least 8 characters"],
+            // minLength: [8, "please enter at least 8 characters"],
         },
     },
     { timestamps: true }
@@ -22,6 +22,7 @@ const userSchema = new mongoose.Schema(
 
 userSchema.pre("save", async function (next) {
     console.log("into pre save");
+    if (!this.isModified('password')) return next();
     const salt = await bcrypt.genSalt();
     this.password = await bcrypt.hash(this.password, salt);
     // console.log(this);
