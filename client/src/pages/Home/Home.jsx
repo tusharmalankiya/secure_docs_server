@@ -33,13 +33,13 @@ const Home = () => {
         };
 
         document.addEventListener("contextmenu", handleContextMenu);
-        // document.addEventListener("keydown", handleKeyDown);
+        document.addEventListener("keydown", handleKeyDown);
         document.addEventListener("visibilitychange", handleVisibilityChange);
 
         // Cleanup event listeners on unmount
         return () => {
             document.removeEventListener("contextmenu", handleContextMenu);
-            // document.removeEventListener("keydown", handleKeyDown);
+            document.removeEventListener("keydown", handleKeyDown);
             document.removeEventListener("visibilitychange", handleVisibilityChange);
             document.body.style.filter = "none"; // reset filter on unmount
         };

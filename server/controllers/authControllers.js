@@ -4,8 +4,6 @@ const bcrypt = require('bcrypt');
 
 
 module.exports.signup_user = async (req, res) => {
-    console.log(req.body);
-    console.log("User signup attempt:", req.body.username);
     const username = req.body.username;
     const name = req.body.name;
     const password = req.body.password;
@@ -33,8 +31,7 @@ module.exports.signup_user = async (req, res) => {
 
 
 module.exports.login_user = async (req, res) => {
-    console.log(req.body);
-    console.log("User login attempt:", req.body.username);
+    // console.log(req.body);
     const username = req.body.username;
     const password = req.body.password;
 

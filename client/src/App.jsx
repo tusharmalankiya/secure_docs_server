@@ -13,10 +13,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Home />} />
-        {/* <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
-        <Route path="/dashboard/login" element={<Login />} />
-        <Route path="/dashboard/signup" element={<Signup />} /> */}
-         {/* Auth-related layout */}
+  
         <Route path="/dashboard" element={<AuthLayout />}>
           <Route
             index
@@ -28,6 +25,7 @@ function App() {
           />
           <Route path='login' element={<Login />} />
           <Route path="signup" element={<Signup />} />
+          
         </Route>
       </Routes>
     </BrowserRouter>

@@ -1,24 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 import { uploadAPI } from "../../utils/APIs";
 import './Dashboard.css';
-import { useNavigate } from "react-router-dom";
 
 const Dashboard = () => {
-  const navigate = useNavigate();
   const [files, setFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
 
-  // check if user if logged in
-  // useEffect(() => {
-  //   const token = localStorage.getItem("token");
-  //   if (!token) {
-  //     // window.location.href = "/dashboard/login"; // Redirect to login if not authenticated  
-  //     navigate("/dashboard/login"); // Use Navigate from react-router-dom
-  //   }
-  // }, []);
 
   const handleFileChange = (e) => {
     setFiles(Array.from(e.target.files)); // Convert FileList to Array
