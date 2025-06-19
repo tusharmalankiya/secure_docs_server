@@ -7,6 +7,7 @@ const cors = require("cors");
 
 //imports from files
 const commonRoutes = require("./routes/commonRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
 // const { auth } = require("./middlewares/authMiddleware");
 //----------------------------------------------------
 
@@ -27,14 +28,15 @@ app.use(morgan('dev')); // for development
 // express.json() to parse JSON bodies
 app.use(express.json());
 
-// server static files from the public directory
-app.use("/assets", express.static("public"));
+// server static files from the assets directory
+app.use("/assets", express.static("assets"));
 
 // cookieParser to parse cookies
 app.use(cookieParser());
 
 //routes
-app.use("/api", commonRoutes);
+app.use("/api/get-secure-images", commonRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 
 app.use((req, res) => {
     res.status(404).json({error: "Route not found"});
