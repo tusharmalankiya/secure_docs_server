@@ -1,9 +1,13 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import gre from './gre.png';
 import './Home.css';
+import axios from 'axios';
+import { getSecureImagesAPI } from '../../utils/APIs'; // Adjust the import path as necessary
 
 
 const Home = () => {
+    const [loading, setLoading] = useState(true);
+    const [imagesData, setImagesData] = useState({});
     useEffect(() => {
         // Disable right-click
         const handleContextMenu = (event) => event.preventDefault();
@@ -19,7 +23,7 @@ const Home = () => {
                 e.preventDefault();
             }
         };
-        
+
         // Blur screen when user switches tab
         const handleVisibilityChange = () => {
             if (document.hidden) {
@@ -30,16 +34,31 @@ const Home = () => {
         };
 
         document.addEventListener("contextmenu", handleContextMenu);
-        document.addEventListener("keydown", handleKeyDown);
+        // document.addEventListener("keydown", handleKeyDown);
         document.addEventListener("visibilitychange", handleVisibilityChange);
 
         // Cleanup event listeners on unmount
         return () => {
             document.removeEventListener("contextmenu", handleContextMenu);
-            document.removeEventListener("keydown", handleKeyDown);
+            // document.removeEventListener("keydown", handleKeyDown);
             document.removeEventListener("visibilitychange", handleVisibilityChange);
             document.body.style.filter = "none"; // reset filter on unmount
         };
+    }, []);
+
+    useEffect(() => {
+        const fetchImagesData = async () => {
+            try {
+                const res = await axios.get(`${getSecureImagesAPI}`);
+                setImagesData(res.data);
+            } catch (err) {
+                console.error("Error fetching images data", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchImagesData();
     }, []);
 
     // Styles object (CSS-in-JS)
@@ -67,18 +86,46 @@ const Home = () => {
     };
 
     const overlayStyle = {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    zIndex: 1000,
-  }
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        zIndex: 1000,
+    }
+
+    console.log(imagesData);
+
+    if (loading) {
+        return (
+            <div style={styles.body}>
+                <h1 style={{ color: "white", textAlign: "center" }}>Loading...</h1>
+            </div>
+        );
+    }
 
     return (
         <div style={styles.body}>
+            {<>
+                {Object.keys(imagesData).map(folder => (
+                    <div key={folder}>
+                        {/* <h2>{folder}</h2> */}
+                        {/* <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}> */}
+                            {imagesData[folder].map((base64, idx) => (
+                                <img
+                                    className="doc-page"
+                                    style={styles.docPage}
+                                    key={idx}
+                                    src={`data:image/jpeg;base64,${base64}`}
+                                    alt={`Page ${idx + 1}`}
+                                />                                
+                            ))}
+                        {/* </div> */}
+                    </div>
+                ))}
+            </>}
             {/* Example document pages as images */}
-            <img
+            {/* <img
                 className="doc-page"
                 style={styles.docPage}
                 src={gre}
@@ -95,9 +142,9 @@ const Home = () => {
                 style={styles.docPage}
                 src="/docs/page3.jpg"
                 alt="Page 3"
-            />
+            /> */}
             {/* Transparent overlay blocks all mouse interactions */}
-            <div style={overlayStyle} />
+            {/* <div style={overlayStyle} /> */}
         </div>
     )
 }
