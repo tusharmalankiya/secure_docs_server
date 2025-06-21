@@ -121,15 +121,15 @@ const DocsPage = () => {
                     <div key={folder}>
                         {/* <h2>{folder}</h2> */}
                         {/* <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}> */}
-                            {imagesData[folder].map((base64, idx) => (
-                                <img
-                                    className="doc-page"
-                                    style={styles.docPage}
-                                    key={idx}
-                                    src={`data:image/jpeg;base64,${base64}`}
-                                    alt={`Page ${idx + 1}`}
-                                />                                
-                            ))}
+                        {imagesData[folder].map((base64, idx) => (
+                            <img
+                                className="doc-page"
+                                style={styles.docPage}
+                                key={idx}
+                                src={`data:image/jpeg;base64,${base64}`}
+                                alt={`Page ${idx + 1}`}
+                            />
+                        ))}
                         {/* </div> */}
                     </div>
                 ))}

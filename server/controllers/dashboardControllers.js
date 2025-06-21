@@ -64,7 +64,7 @@ module.exports.getAlbums = async (req, res) => {
         if (!albums || albums.length === 0) {
             return res.status(404).json({ message: 'No albums found' });
         }
-        console.log("Albums found:", albums);
+        // console.log("Albums found:", albums);
         return res.status(200).json(albums);
     } catch (err) {
         console.error(err);
