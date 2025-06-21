@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import axios from 'axios';
 import { getSecureImagesAPI } from '../../utils/APIs'; // Adjust the import path as necessary
 import { useNavigate, useParams } from 'react-router-dom';
-
+import SecureCanvasRenderer from '../Dashboard/components/SecureCanvaRenderer';
 
 const DocsPage = () => {
     const { docId } = useParams();
@@ -12,6 +12,11 @@ const DocsPage = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
+        // Block print styles
+        const style = document.createElement("style");
+        style.innerHTML = `@media print { body { display: none !important; } }`;
+        document.head.appendChild(style);
+
         // Disable right-click
         const handleContextMenu = (event) => event.preventDefault();
         document.addEventListener("contextmenu", handleContextMenu);
@@ -20,7 +25,7 @@ const DocsPage = () => {
         const handleKeyDown = (e) => {
             if (
                 e.key === "F12" ||
-                (e.ctrlKey && ["s", "p", "c", "u"].includes(e.key.toLowerCase())) ||
+                (e.ctrlKey && ["s", "p", "c", "u", "i", "j", "k"].includes(e.key.toLowerCase())) ||
                 (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "i") // Ctrl+Shift+I
             ) {
                 e.preventDefault();
@@ -42,6 +47,7 @@ const DocsPage = () => {
 
         // Cleanup event listeners on unmount
         return () => {
+            document.head.removeChild(style);
             document.removeEventListener("contextmenu", handleContextMenu);
             document.removeEventListener("keydown", handleKeyDown);
             document.removeEventListener("visibilitychange", handleVisibilityChange);
@@ -116,11 +122,21 @@ const DocsPage = () => {
 
     return (
         <div style={styles.body}>
-            {<>
+            {Object.keys(imagesData).map(folder => (
+                <div key={folder}>
+                    {imagesData[folder].map((base64, idx) => (
+                        <SecureCanvasRenderer
+                            key={idx}
+                            base64={base64}
+                            watermarkText={`User: john@example.com`} // Optional watermark
+                        />
+                    ))}
+                </div>
+            ))}
+
+            {/* {<>
                 {Object.keys(imagesData).map(folder => (
                     <div key={folder}>
-                        {/* <h2>{folder}</h2> */}
-                        {/* <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}> */}
                         {imagesData[folder].map((base64, idx) => (
                             <img
                                 className="doc-page"
@@ -130,29 +146,10 @@ const DocsPage = () => {
                                 alt={`Page ${idx + 1}`}
                             />
                         ))}
-                        {/* </div> */}
                     </div>
                 ))}
-            </>}
-            {/* Example document pages as images */}
-            {/* <img
-                className="doc-page"
-                style={styles.docPage}
-                src={gre}
-                alt="Page 1"
-            />
-            <img
-                className="doc-page"
-                style={styles.docPage}
-                src={gre}
-                alt="Page 2"
-            />
-            <img
-                className="doc-page"
-                style={styles.docPage}
-                src="/docs/page3.jpg"
-                alt="Page 3"
-            /> */}
+            </>} */}
+
             {/* Transparent overlay blocks all mouse interactions */}
             <div style={overlayStyle} />
         </div>
