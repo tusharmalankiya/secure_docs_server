@@ -74,7 +74,6 @@ module.exports.getAlbums = async (req, res) => {
 
 module.exports.deleteAlbum = async (req, res) => {
     const secureLink = req.body.secureLink;
-    console.log("secureLink", secureLink);
 
     try {
         // delete the files from the server

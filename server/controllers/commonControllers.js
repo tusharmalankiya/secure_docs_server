@@ -12,7 +12,6 @@ module.exports.getSecureImages = async (req, res) => {
         return res.status(404).json({ message: "Document not found" });
     }
     const result = {};
-    console.log("doc", doc);
 
     for (const folder of doc.filesInfo) {
         const folderPath = path.join(__dirname, `../assets/converted/${secureLink}/${folder}`);

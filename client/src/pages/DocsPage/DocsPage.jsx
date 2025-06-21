@@ -75,7 +75,7 @@ const DocsPage = () => {
         };
 
         fetchImagesData();
-    }, []);
+    }, [navigate, docId]);
 
     // Styles object (CSS-in-JS)
     const styles = {
@@ -128,7 +128,7 @@ const DocsPage = () => {
                         <SecureCanvasRenderer
                             key={idx}
                             base64={base64}
-                            watermarkText={`User: john@example.com`} // Optional watermark
+                            watermarkText={`DO NOT COPY WITHOUT PERMISSION`} // Optional watermark
                         />
                     ))}
                 </div>
