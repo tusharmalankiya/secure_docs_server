@@ -1,22 +1,21 @@
 const path = require('path');
 const fs = require('fs');
 
-// controller for getting the home page
 module.exports.getSecureImages = async (req, res) => {
-    const rootDir = path.join(__dirname, '../assets/converted');
-
-    if (!fs.existsSync(rootDir)) {
-        return res.status(404).send("Converted root folder not found");
+    // const secureLink = "df85d6b98f632ce2870d843b";
+    const secureLink = req.query.docId;
+    const fs = require("fs");
+    const path = require("path");
+    const Document = require("./../models/Document");
+    const doc = await Document.findOne({ secureLink: secureLink }).select('filesInfo albumName');
+    if (!doc) {
+        return res.status(404).json({ message: "Document not found" });
     }
-
-    const folders = fs.readdirSync(rootDir).filter(folder =>
-        fs.statSync(path.join(rootDir, folder)).isDirectory()
-    );
-
     const result = {};
+    console.log("doc", doc);
 
-    for (const folder of folders) {
-        const folderPath = path.join(rootDir, folder);
+    for (const folder of doc.filesInfo) {
+        const folderPath = path.join(__dirname, `../assets/converted/${secureLink}/${folder}`);
         const files = fs.readdirSync(folderPath)
             .filter(file => file.endsWith('.jpg'))
             .sort(); // Optional: sort by name like file1, file2
@@ -29,6 +28,7 @@ module.exports.getSecureImages = async (req, res) => {
 
         result[folder] = images;
     }
-
+    // console.log("result", result);
     res.json(result);
-};
+    // res.status(200).json({message:"test route"});
+}

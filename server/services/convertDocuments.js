@@ -3,15 +3,15 @@ const fs = require('fs');
 const sharp = require('sharp');
 const { exec } = require('child_process');
 
-const convertFiles = async (filename, foldername) => {
-    const input = path.join(__dirname, `../assets/uploads/${filename}`);
-    const outputDir = path.join(__dirname, `../assets/converted/${foldername}`);
+const convertFiles = async (fileName, albumName) => {
+    const input = path.join(__dirname, `../assets/uploads/${fileName}`);
+    const outputDir = path.join(__dirname, `../assets/converted/${albumName}/${fileName}`);
 
     if (!fs.existsSync(outputDir)) {
         fs.mkdirSync(outputDir, { recursive: true });
     }
 
-    const ext = path.extname(filename).toLowerCase();
+    const ext = path.extname(fileName).toLowerCase();
 
     if (ext === '.pdf') {
         const outputPrefix = path.join(outputDir, 'page');
@@ -31,7 +31,7 @@ const convertFiles = async (filename, foldername) => {
                 if (unlinkErr) {
                     console.error('Failed to delete original PDF:', unlinkErr.message);
                 } else {
-                    console.log(`Deleted original file: ${filename}`);
+                    console.log(`Deleted original file: ${fileName}`);
                 }
             });
         });
@@ -49,14 +49,14 @@ const convertFiles = async (filename, foldername) => {
                 if (unlinkErr) {
                     console.error('Failed to delete original image:', unlinkErr.message);
                 } else {
-                    console.log(`Deleted original image: ${filename}`);
+                    console.log(`Deleted original image: ${fileName}`);
                 }
             });
         } catch (err) {
             console.error('Error during image conversion:', err.message);
         }
     } else {
-        console.warn(`Unsupported file type for: ${filename}`);
+        console.warn(`Unsupported file type for: ${fileName}`);
     }
 };
 

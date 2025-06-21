@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from 'react'
-import './Home.css';
 import axios from 'axios';
 import { getSecureImagesAPI } from '../../utils/APIs'; // Adjust the import path as necessary
+import { useNavigate, useParams } from 'react-router-dom';
 
 
-const Home = () => {
+const DocsPage = () => {
+    const { docId } = useParams();
+    // const docId = "df85d6b98f632ce2870d843b";
     const [loading, setLoading] = useState(true);
     const [imagesData, setImagesData] = useState({});
+    const navigate = useNavigate();
+
     useEffect(() => {
         // Disable right-click
         const handleContextMenu = (event) => event.preventDefault();
@@ -48,10 +52,17 @@ const Home = () => {
     useEffect(() => {
         const fetchImagesData = async () => {
             try {
-                const res = await axios.get(`${getSecureImagesAPI}`);
+                const res = await axios.get(`${getSecureImagesAPI}`, {
+                    params: {
+                        docId: docId
+                    }
+                });
                 setImagesData(res.data);
             } catch (err) {
-                console.error("Error fetching images data", err);
+                if (err.status === 404) {
+                    navigate("/");
+                }
+                console.error("Error fetching images data", err.status);
             } finally {
                 setLoading(false);
             }
@@ -148,4 +159,4 @@ const Home = () => {
     )
 }
 
-export default Home
+export default DocsPage

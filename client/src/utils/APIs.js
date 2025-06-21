@@ -1,5 +1,9 @@
 export const server = "http://192.168.31.119:3001";
+// export const getSecureImagesAPI = `${server}/api/test`;
 export const getSecureImagesAPI = `${server}/api/get-secure-images`;
+export const createAlbumAPI = `${server}/api/dashboard/create-album`;
+export const getAlbumsAPI = `${server}/api/dashboard/get-albums`;
+export const deleteAlbumAPI = `${server}/api/dashboard/delete-album`;
 export const uploadAPI = `${server}/api/dashboard/upload`;
 export const signUpAPI = `${server}/api/auth/signup`;
 export const loginAPI = `${server}/api/auth/login`;

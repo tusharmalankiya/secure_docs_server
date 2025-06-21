@@ -1,9 +1,10 @@
 // src/components/RequireAuth.js
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const RequireAuth = ({ children }) => {
   const navigate = useNavigate();
+    const location = useLocation();
   const [checking, setChecking] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -12,13 +13,16 @@ const RequireAuth = ({ children }) => {
 
     if (token) {
       setIsAuthenticated(true);
-      navigate("/dashboard/");
+      // navigate("/dashboard/");
     } else {
-      navigate("/dashboard/login");
+      navigate("/dashboard/login", {
+        state: { from: location },
+        replace: true,
+      });
     }
 
     setChecking(false);
-  }, [navigate]);
+  }, [navigate, location]);
 
   if (checking) return <div>Loading...</div>;
 

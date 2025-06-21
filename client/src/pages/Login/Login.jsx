@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import styles from './Login.module.css'; // import CSS module
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { loginAPI } from '../../utils/APIs';
 
 const Login = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const from = location.state?.from?.pathname || "/dashboard/";
     const [checkingAuth, setCheckingAuth] = useState(true);
 
     const [formData, setFormData] = useState({ username: '', password: '' });
@@ -40,10 +42,10 @@ const Login = () => {
             if (!res.ok) throw new Error(data.message || 'Login failed');
 
             localStorage.setItem('token', data.token);
-            navigate('/dashboard/');
+            navigate(from, { replace: true });
         } catch (err) {
             setError(err.message);
-        }  finally {
+        } finally {
             console.log('Login attempt:', formData);
             setFormData({ username: '', password: '' }); // Reset form data after submission
         }

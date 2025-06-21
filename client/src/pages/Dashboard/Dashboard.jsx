@@ -1,13 +1,48 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { uploadAPI } from "../../utils/APIs";
-import './Dashboard.css';
+import { getAlbumsAPI, deleteAlbumAPI, uploadAPI } from "../../utils/APIs";
+import styles from './Dashboard.module.css';
 
 const Dashboard = () => {
   const [files, setFiles] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const dummyData = [
+    { albumName: 'Album One', secureLink: 1 },
+    { albumName: 'Album Two', secureLink: 2 },
+  ];
+  const [albums, setAlbums] = useState(dummyData);
+
+  //get albums from the server
+  const getAlbums = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await axios.get(`${getAlbumsAPI}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      });
+      return response.data; // Assuming the response contains an array of albums
+    } catch (error) {
+      console.error("Error fetching albums:", error);
+      setError("Failed to fetch albums. Please try again later.");
+      return [];
+    }
+  };
+  // Fetch albums when component mounts
+  useEffect(() => {
+    const fetchAlbums = async () => {
+      const fetchedAlbums = await getAlbums();
+      if (fetchedAlbums && fetchedAlbums.length > 0) {
+        setAlbums([...fetchedAlbums, ...albums]); // Assuming albums is a state variable, you might want to use setState here
+        console.log(albums);
+      } else {
+        setError("No albums found.");
+      }
+    };
+    fetchAlbums();
+  }, []);
 
 
   const handleFileChange = (e) => {
@@ -47,19 +82,45 @@ const Dashboard = () => {
     }
   };
 
-  return (
-    <div className="upload-container">
-      <h2>Upload Documents</h2>
+  const handleDeleteAlbum = async (secureLink) => {
+    if (!window.confirm("Are you sure you want to delete this album?")) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('token');
+      console.log("Deleting album with secureLink:", secureLink);
+      await axios.delete(`${deleteAlbumAPI}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        data: { secureLink } // Sending secureLink in the request body
+      });
+      setAlbums(albums.filter(album => album.secureLink !== secureLink));
+      setSuccess("Album deleted successfully!");
+    } catch (error) {
+      console.error("Error deleting album:", error);
+      setError("Failed to delete album. Please try again later.");
+    }
+  }
+
+  return (<>
+    <button className={styles.button} onClick={() => window.location.href = '/dashboard/create-album'}>
+      Create a new Album
+    </button>
+
+    <div className={styles.uploadContainer}>
+      <h2 className={styles.heading}>Upload Documents</h2>
 
       <input
         type="file"
         multiple
         onChange={handleFileChange}
-        className="file-input"
+        className={styles.fileInput}
       />
 
       {files.length > 0 && (
-        <ul className="file-list">
+        <ul className={styles.fileList}>
           {files.map((file, index) => (
             <li key={index}>{file.name}</li>
           ))}
@@ -68,16 +129,55 @@ const Dashboard = () => {
 
       <button
         onClick={handleUpload}
-        className="upload-btn"
+        className={styles.uploadBtn}
         disabled={uploading}
       >
         {uploading ? "Uploading..." : "Upload"}
       </button>
 
-      {error && <p className="error-message">{error}</p>}
-      {success && <p className="success-message">{success}</p>}
+      {error && <p className={styles.errorMessage}>{error}</p>}
+      {success && <p className={styles.successMessage}>{success}</p>}
     </div>
-  );
+
+    {error && <p className={styles.errorMessage}>{error}</p>}
+    {success && <p className={styles.successMessage}>{success}</p>}
+
+    <div className={styles.album}>
+      {albums && albums.map((album, index) => (
+        <div key={album.secureLink} className={styles.documentCard}>
+          <h4>{album.albumName}</h4>
+
+          <div className={styles.buttonGroup}>
+            <a
+              href={`/view/docs/${album.secureLink}`}
+              className={styles.viewBtn}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View
+            </a>
+
+            <a
+              href={`/albums/${album.id}/edit`}
+              className={styles.editBtn}
+            >
+              Edit
+            </a>
+
+            <div
+              href={`${getAlbumsAPI}`}
+              className={styles.deleteBtn}
+              onClick={() => { handleDeleteAlbum(album.secureLink) }}
+            >
+              Delete
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+
+  </>);
 };
 
 export default Dashboard;

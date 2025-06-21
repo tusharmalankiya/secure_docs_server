@@ -1,19 +1,21 @@
 import React from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
-import Home from './pages/Home/Home';
 import Dashboard from './pages/Dashboard/Dashboard';
 import RequireAuth from './components/RequireAuth';
 import Login from './pages/Login/Login';
 import Signup from './pages/SignUp/SignUp';
 import AuthLayout from './layouts/AuthLayout';
+import NotFound from './pages/NotFound/NotFound';
+import DocsPage from './pages/DocsPage/DocsPage';
+import CreateAlbum from './pages/Dashboard/pages/CreateAlbum/CreateAlbum';
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
-  
+        {/* <Route path="/" element={<Home />} /> */}
+        <Route path="/view/docs/:docId" element={<DocsPage />} />
         <Route path="/dashboard" element={<AuthLayout />}>
           <Route
             index
@@ -23,10 +25,20 @@ function App() {
               </RequireAuth>
             }
           />
-          <Route path='login' element={<Login />} />
+          <Route
+            path="create-album"
+            element={
+              <RequireAuth>
+                <CreateAlbum />
+              </RequireAuth>
+            }
+          />
+
           <Route path="signup" element={<Signup />} />
-          
+          <Route path='login' element={<Login />} />
         </Route>
+        <Route path="*" element={<NotFound />} />
+
       </Routes>
     </BrowserRouter>
   );
