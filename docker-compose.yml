@@ -11,16 +11,5 @@ services:
     build: ./server
     ports:
       - "5000"
-    environment:
-      - NODE_ENV=production
-
-  mongo:
-    image: mongo
-    restart: always
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongo-data:/data/db
-
-volumes:
-  mongo-data:
+    env_file:
+      - ./server/.env
