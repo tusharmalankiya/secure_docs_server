@@ -12,9 +12,15 @@ module.exports.getSecureImages = async (req, res) => {
         return res.status(404).json({ message: "Document not found" });
     }
     const result = {};
+    console.log(doc);
 
     for (const folder of doc.filesInfo) {
         const folderPath = path.join(__dirname, `../assets/converted/${secureLink}/${folder}`);
+        if(!fs.existsSync(folderPath)){
+            console.log("no path exists hence skipping...");
+            continue;
+        }
+        
         const files = fs.readdirSync(folderPath)
             .filter(file => file.endsWith('.jpg'))
             .sort(); // Optional: sort by name like file1, file2
