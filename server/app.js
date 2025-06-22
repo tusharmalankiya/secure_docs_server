@@ -31,6 +31,11 @@ app.use(morgan('dev')); // for development
 app.use(express.json());
 
 // server static files from the assets directory
+    // Ensure assets directory exists
+const assetsDir = path.join(__dirname, '../assets');
+if (!fs.existsSync(assetsDir)) {
+  fs.mkdirSync(assetsDir);
+}
 app.use("/assets", express.static("assets"));
 
 // cookieParser to parse cookies
