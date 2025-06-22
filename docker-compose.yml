@@ -19,9 +19,9 @@ services:
     networks:
       - ddrnet
 
-  nginx-proxy:
+  ddr-nginx-proxy:
     image: nginx:alpine
-    container_name: nginx-proxy
+    container_name: ddr-nginx-proxy
     ports:
       - "80:80"
     depends_on:
