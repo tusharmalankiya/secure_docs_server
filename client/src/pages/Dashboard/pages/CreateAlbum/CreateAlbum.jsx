@@ -65,7 +65,6 @@ const CreateAlbum = () => {
             }
 
             const data = await response.json();
-            console.log("Upload response:", data);
 
             setSuccess("Album created successfully!");
             setAlbumLink(data.secureLink);
@@ -113,7 +112,7 @@ const CreateAlbum = () => {
                 className={styles.uploadBtn}
                 disabled={uploading}
             >
-                {uploading ? "Uploading..." : "Upload"}
+                {uploading ? "Creating..." : "Create"}
             </button>
 
             {error && <p className={styles.errorMessage}>{error}</p>}

@@ -3,9 +3,9 @@ const fs = require('fs');
 const sharp = require('sharp');
 const { exec } = require('child_process');
 
-const convertFiles = async (fileName, albumName) => {
+const convertFiles = async (fileName, secureLink) => {
     const input = path.join(__dirname, `../assets/uploads/${fileName}`);
-    const outputDir = path.join(__dirname, `../assets/converted/${albumName}/${fileName}`);
+    const outputDir = path.join(__dirname, `../assets/converted/${secureLink}/${fileName}`);
 
     if (!fs.existsSync(outputDir)) {
         fs.mkdirSync(outputDir, { recursive: true });

@@ -1,9 +1,12 @@
 export const server = "http://192.168.31.119:3001";
 // export const getSecureImagesAPI = `${server}/api/test`;
+export const signUpAPI = `${server}/api/auth/signup`;
+export const loginAPI = `${server}/api/auth/login`;
 export const getSecureImagesAPI = `${server}/api/get-secure-images`;
 export const createAlbumAPI = `${server}/api/dashboard/create-album`;
 export const getAlbumsAPI = `${server}/api/dashboard/get-albums`;
+export const getAlbumDataAPI = `${server}/api/dashboard/get-album-data`;
+export const updateAlbumNameAPI = `${server}/api/dashboard/update-album-name`;
+export const deleteAlbumDocAPI = `${server}/api/dashboard/delete-album-doc`;
 export const deleteAlbumAPI = `${server}/api/dashboard/delete-album`;
-export const uploadAPI = `${server}/api/dashboard/upload`;
-export const signUpAPI = `${server}/api/auth/signup`;
-export const loginAPI = `${server}/api/auth/login`;
+export const uploadDocumentsAPI = `${server}/api/dashboard/upload-documents`;

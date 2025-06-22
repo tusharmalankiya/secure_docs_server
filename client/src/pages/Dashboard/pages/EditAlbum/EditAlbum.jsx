@@ -1,0 +1,259 @@
+import React, { useEffect, useState } from 'react';
+import styles from './EditAlbum.module.css';
+import axios from 'axios';
+import { getAlbumDataAPI, updateAlbumNameAPI, deleteAlbumDocAPI, uploadDocumentsAPI } from '../../../../utils/APIs';
+import { useParams } from 'react-router-dom';
+
+const EditAlbum = () => {
+    const { secureLink } = useParams(); // Assuming you get secureLink from URL params
+    const [documents, setDocuments] = useState(null);
+    const [selectedFiles, setSelectedFiles] = useState([]);
+    const [message, setMessage] = useState(null);
+    const [savedAlbumName, setSavedAlbumName] = useState("");
+    const [albumName, setAlbumName] = useState(savedAlbumName);
+    const [loading, setLoading] = useState(false);
+
+    // get album data from the server
+    useEffect(() => {
+        const fetchAlbumData = async () => {
+            setLoading(true);
+            try {
+                const response = await axios.get(`${getAlbumDataAPI}/${secureLink}`, {
+                    headers: {
+                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                    }
+                });
+                if (response.status === 200) {
+                    const albumData = response.data;
+                    setAlbumName(albumData.albumName);
+                    setSavedAlbumName(albumData.albumName);
+                    // console.log("data:", response.data.filesInfo);
+                    setDocuments(albumData.filesInfo);
+                }
+                else if (response.status === 404) {
+                    setMessage({ type: 'error', text: 'Album not found.' });
+                }
+            } catch (error) {
+                console.error("Error fetching album data:", error);
+                setMessage({ type: 'error', text: 'Failed to fetch album data.' });
+                return;
+            } finally {
+                setLoading(false);
+            }
+        }
+        fetchAlbumData();
+    }, [secureLink]);
+
+
+    // Replace with actual API endpoint
+
+    const saveAlbumName = async () => {
+        if (!albumName.trim()) {
+            showMessage('error', 'Album name cannot be empty.');
+            return;
+        }
+        setLoading(true);
+        try {
+            const response = await axios.put(updateAlbumNameAPI, {
+                secureLink: secureLink,
+                albumName: albumName.trim(),
+            }, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                },
+            });
+            if (response.status === 200) {
+                setSavedAlbumName(albumName.trim());
+                setAlbumName(albumName.trim());
+                showMessage('success', 'Album name updated successfully.');
+
+            } else if (response.status === 404) {
+                showMessage('error', 'Failed to update album name.');
+                return;
+            }
+        } catch (error) {
+            console.error("Error updating album name:", error);
+            showMessage('error', 'Failed to update album name.');
+            return;
+        } finally {
+            setLoading(false);
+        }
+        // Update the saved album name in state
+        showMessage('success', 'Album name saved successfully.');
+    };
+
+    const isAlbumNameChanged = albumName?.trim() !== savedAlbumName?.trim();
+
+    const showMessage = (type, text) => {
+        setMessage({ type, text });
+        setTimeout(() => setMessage(null), 3000);
+    };
+
+    const handleFileChange = (e) => {
+        setSelectedFiles(Array.from(e.target.files));
+    };
+
+    const handleUpload = async () => {
+        if (!albumName.trim()) {
+            showMessage('error', 'Album name cannot be empty.');
+            return;
+        }
+
+        if (selectedFiles.length === 0) {
+            showMessage('error', 'No files selected to upload.');
+            return;
+        }
+        setLoading(true);
+        const formData = new FormData();
+        formData.append("secureLink", secureLink);
+        selectedFiles.forEach((file) => {
+            formData.append("files", file); // same key for each file
+        });
+        try{
+            const res = await axios.put(`${uploadDocumentsAPI}`, formData, {
+                headers:{
+                    "Content-Type":"multipart/form-data",
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                }
+            });
+             if (res.status === 200) {
+                // console.log(res.data);
+                setMessage("Files uploaded successfully.");
+                const newDocs = res.data.files.map(file => (file.storedName));
+                setDocuments(prev => [...prev, ...newDocs]);
+                showMessage('success', `Uploaded to album "${savedAlbumName}" successfully.`);
+            }else{
+                throw new Error(`error with status code ${res.status}`);
+            }
+        }catch(error){
+            console.log(error);
+            showMessage('error', `Uploaded Failed`);
+
+        }finally{
+            setSelectedFiles([]);
+            setLoading(false);
+        }
+
+    };
+
+    const handleDelete = async (docName) => {
+        if (!docName) {
+            showMessage('error', 'Document name is required for deletion.');
+            return;
+        }
+        setLoading(true);
+        try {
+            const response = await axios.delete(deleteAlbumDocAPI, {
+                data: {
+                    secureLink: secureLink,
+                    docName: docName,
+                },
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                },
+            });
+            if (response.status === 200) {
+                // console.log(response.data);
+                showMessage('success', 'Document deleted successfully.');
+                setDocuments(prev => prev.filter(doc => docName !== doc));
+            } else if (response.status === 404) {
+                showMessage('error', 'Document not found.');
+                return;
+            }
+        } catch (error) {
+            console.error("Error deleting document:", error);
+            showMessage('error', 'Failed to delete document.');
+            return;
+        }
+        finally {
+            setLoading(false);
+        }
+    };
+
+    if (loading) {
+        return <div className={styles.loading}>Loading album data...</div>;
+    }
+
+
+    return (
+        <div className={styles.container}>
+            <h1 className={styles.title}>Edit Album</h1>
+
+            <div className={styles.albumInputSection}>
+                <label htmlFor="albumName">Album Name:</label>
+                <div className={styles.nameRow}>
+                    <input
+                        type="text"
+                        id="albumName"
+                        value={albumName}
+                        onChange={(e) => setAlbumName(e.target.value)}
+                        className={styles.albumInput}
+                        placeholder="Enter album name"
+                    />
+                    {isAlbumNameChanged && (
+                        <button
+                            className={styles.saveNameBtn}
+                            onClick={saveAlbumName}
+                            disabled={!albumName.trim()}
+                        >
+                            Save
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            {message && (
+                <div
+                    className={`${styles.message} ${message.type === 'success' ? styles.success : styles.error
+                        }`}
+                >
+                    {message.text}
+                </div>
+            )}
+
+            <div className={styles.uploadSection}>
+                <input
+                    type="file"
+                    id="fileInput"
+                    multiple
+                    onChange={handleFileChange}
+                    className={styles.fileInput}
+                />
+                <label htmlFor="fileInput" className={styles.chooseBtn}>Choose Files</label>
+
+                <button
+                    className={styles.uploadBtn}
+                    onClick={handleUpload}
+                    disabled={selectedFiles.length === 0}
+                >
+                    Upload
+                </button>
+            </div>
+
+            {selectedFiles.length > 0 && (
+                <div className={styles.previewBox}>
+                    <strong>Selected:</strong>
+                    <ul>
+                        {selectedFiles.map((file, idx) => (
+                            <li key={idx}>{file.name}</li>
+                        ))}
+                    </ul>
+                </div>
+            )}
+
+            <div className={styles.documentList}>
+                {documents?.length === 0 && <p className={styles.empty}>No documents uploaded yet.</p>}
+                {documents && documents?.map((doc, index) => (
+                    <div key={index} className={styles.docCard}>
+                        <span className={styles.docName}>{doc}</span>
+                        <button className={styles.deleteBtn} onClick={() => handleDelete(doc)}>
+                            🗑️
+                        </button>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+export default EditAlbum;

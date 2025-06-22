@@ -9,6 +9,7 @@ import AuthLayout from './layouts/AuthLayout';
 import NotFound from './pages/NotFound/NotFound';
 import DocsPage from './pages/DocsPage/DocsPage';
 import CreateAlbum from './pages/Dashboard/pages/CreateAlbum/CreateAlbum';
+import EditAlbum from './pages/Dashboard/pages/EditAlbum/EditAlbum';
 
 function App() {
   return (
@@ -30,6 +31,14 @@ function App() {
             element={
               <RequireAuth>
                 <CreateAlbum />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="albums/:secureLink/edit"
+            element={
+              <RequireAuth>
+                <EditAlbum />
               </RequireAuth>
             }
           />

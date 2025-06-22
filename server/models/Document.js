@@ -23,6 +23,7 @@ const userSchema = new mongoose.Schema(
         filesInfo: {
             type: Array,
             required: true,
+            default: []
 
         }
         // createdAt: {

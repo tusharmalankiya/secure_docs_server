@@ -31,16 +31,17 @@ const dashboardControllers = require("./../controllers/dashboardControllers");
 // get routes
 router.get("/", dashboardControllers.getDashboardPage);
 router.get("/get-albums", verifyToken, dashboardControllers.getAlbums);
+router.get("/get-album-data/:secureLink", verifyToken, dashboardControllers.getAlbumData);
 
 // post routes: POST /api/dashboard
 router.post('/create-album', verifyToken, upload.array('files'),checkForAlbum, dashboardControllers.createAlbum);
-router.post('/upload', verifyToken, upload.array('files'), dashboardControllers.uploadDocuments);
+
+// update routes
+router.put('/upload-documents', verifyToken, upload.array('files'), dashboardControllers.uploadDocuments);
+router.put('/update-album-name', verifyToken, dashboardControllers.updateAlbumName);
 
 // delete routes
 router.delete('/delete-album', verifyToken, dashboardControllers.deleteAlbum);
-
-router.get("/ping", (req, res) => {
-    res.status(200).json({ message: "dashboard pingged" });
-});
+router.delete('/delete-album-doc', verifyToken, dashboardControllers.deleteAlbumDoc);
 
 module.exports = router;

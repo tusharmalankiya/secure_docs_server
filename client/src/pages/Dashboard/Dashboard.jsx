@@ -1,18 +1,14 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import { getAlbumsAPI, deleteAlbumAPI, uploadAPI } from "../../utils/APIs";
+import { getAlbumsAPI, deleteAlbumAPI } from "../../utils/APIs";
 import styles from './Dashboard.module.css';
 
 const Dashboard = () => {
-  const [files, setFiles] = useState([]);
-  const [uploading, setUploading] = useState(false);
+  // const [files, setFiles] = useState([]);
+  // const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
-  const dummyData = [
-    { albumName: 'Album One', secureLink: 1 },
-    { albumName: 'Album Two', secureLink: 2 },
-  ];
-  const [albums, setAlbums] = useState(dummyData);
+  const [albums, setAlbums] = useState([]);
 
   //get albums from the server
   const getAlbums = async () => {
@@ -35,8 +31,7 @@ const Dashboard = () => {
     const fetchAlbums = async () => {
       const fetchedAlbums = await getAlbums();
       if (fetchedAlbums && fetchedAlbums.length > 0) {
-        setAlbums([...fetchedAlbums, ...albums]); // Assuming albums is a state variable, you might want to use setState here
-        console.log(albums);
+        setAlbums([...albums, ...fetchedAlbums]); // Assuming albums is a state variable, you might want to use setState here
       } else {
         setError("No albums found.");
       }
@@ -45,42 +40,42 @@ const Dashboard = () => {
   }, []);
 
 
-  const handleFileChange = (e) => {
-    setFiles(Array.from(e.target.files)); // Convert FileList to Array
-  };
+  // const handleFileChange = (e) => {
+  //   setFiles(Array.from(e.target.files)); // Convert FileList to Array
+  // };
 
-  const handleUpload = async () => {
-    if (files.length === 0) {
-      setError("Please select at least one file to upload.");
-      return;
-    }
+  // const handleUpload = async () => {
+  //   if (files.length === 0) {
+  //     setError("Please select at least one file to upload.");
+  //     return;
+  //   }
 
-    const formData = new FormData();
-    files.forEach((file, index) => {
-      formData.append("files", file); // Your server must handle multiple files under same key
-    });
+  //   const formData = new FormData();
+  //   files.forEach((file, index) => {
+  //     formData.append("files", file); // Your server must handle multiple files under same key
+  //   });
 
-    setUploading(true);
-    setError(null);
-    setSuccess(null);
+  //   setUploading(true);
+  //   setError(null);
+  //   setSuccess(null);
 
-    try {
-      const token = localStorage.getItem('token');
-      const response = await axios.post(`${uploadAPI}`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-          Authorization: `Bearer ${token}`
-        }
-      });
-      console.log(response.data);
-      setSuccess("Files uploaded successfully!");
-    } catch (err) {
-      setError("Error uploading files. Please try again.");
-    } finally {
-      setUploading(false);
-      setFiles([]); // Clear files after upload
-    }
-  };
+  //   try {
+  //     const token = localStorage.getItem('token');
+  //     const response = await axios.post(`${uploadDocumentsAPI}`, formData, {
+  //       headers: {
+  //         'Content-Type': 'multipart/form-data',
+  //         Authorization: `Bearer ${token}`
+  //       }
+  //     });
+  //     // console.log(response.data);
+  //     setSuccess("Files uploaded successfully!");
+  //   } catch (err) {
+  //     setError("Error uploading files. Please try again.");
+  //   } finally {
+  //     setUploading(false);
+  //     setFiles([]); // Clear files after upload
+  //   }
+  // };
 
   const handleDeleteAlbum = async (secureLink) => {
     if (!window.confirm("Are you sure you want to delete this album?")) {
@@ -89,7 +84,7 @@ const Dashboard = () => {
 
     try {
       const token = localStorage.getItem('token');
-      console.log("Deleting album with secureLink:", secureLink);
+      // console.log("Deleting album with secureLink:", secureLink);
       await axios.delete(`${deleteAlbumAPI}`, {
         headers: {
           Authorization: `Bearer ${token}`
@@ -109,7 +104,7 @@ const Dashboard = () => {
       Create a new Album
     </button>
 
-    <div className={styles.uploadContainer}>
+    {/* <div className={styles.uploadContainer}>
       <h2 className={styles.heading}>Upload Documents</h2>
 
       <input
@@ -137,7 +132,7 @@ const Dashboard = () => {
 
       {error && <p className={styles.errorMessage}>{error}</p>}
       {success && <p className={styles.successMessage}>{success}</p>}
-    </div>
+    </div> */}
 
     {error && <p className={styles.errorMessage}>{error}</p>}
     {success && <p className={styles.successMessage}>{success}</p>}
@@ -158,7 +153,7 @@ const Dashboard = () => {
             </a>
 
             <a
-              href={`/albums/${album.id}/edit`}
+              href={`/dashboard/albums/${album.secureLink}/edit`}
               className={styles.editBtn}
             >
               Edit

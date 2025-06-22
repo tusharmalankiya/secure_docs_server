@@ -7,9 +7,4 @@ const authControllers = require("./../controllers/authControllers");
 router.post("/signup", authControllers.signup_user);
 router.post("/login", authControllers.login_user);
 
-
-router.get("/ping", (req, res)=>{
-    res.status(200).json({message:"pingged"});
-})
-
 module.exports = router;
