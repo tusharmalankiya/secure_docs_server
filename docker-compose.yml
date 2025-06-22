@@ -1,15 +1,41 @@
 version: '3.9'
 services:
+  server:
+    build:
+      context: ./server
+    container_name: ddr-server
+    expose:
+      - "3001"
+    networks:
+      - ddrnet
+
   client:
-    build: ./client
+    build:
+      context: ./client
+    container_name: ddr-client
+    # Just builds, doesn't serve
+    volumes:
+      - ddr-build:/app/build
+    networks:
+      - ddrnet
+
+  nginx-proxy:
+    image: nginx:alpine
+    container_name: nginx-proxy
     ports:
       - "80:80"
     depends_on:
+      - client
       - server
+    volumes:
+      - ddr-build:/usr/share/nginx/html
+      - ./default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - ddrnet
 
-  server:
-    build: ./server
-    ports:
-      - "5000"
-    env_file:
-      - ./server/.env
+volumes:
+  ddr-build:
+
+networks:
+  ddrnet:
+    driver: bridge

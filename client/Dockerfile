@@ -1,14 +1,14 @@
-# Build phase
-FROM node:20-alpine AS build
-WORKDIR /app
-# COPY package*.json ./
-COPY . .
-RUN npm install
-RUN npm run build
+FROM node:20-alpine
 
-# Production phase with Nginx
-FROM nginx:alpine
-COPY --from=build /app/build /usr/share/nginx/html
-COPY default.conf /etc/nginx/conf.d/default.conf
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+WORKDIR /app
+
+# Copy only package files first to cache npm install
+COPY package*.json ./
+
+RUN npm install
+
+# Then copy the rest of the source code
+COPY . .
+
+# Build the React app
+RUN npm run build
