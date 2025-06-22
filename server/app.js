@@ -6,6 +6,8 @@ const mongoose = require("mongoose");
 const cookieParser = require("cookie-parser");
 const morgan = require('morgan');
 const cors = require("cors");
+const path = require("path");
+const fs = require("fs");
 
 //imports from files
 const commonRoutes = require("./routes/commonRoutes");
@@ -32,11 +34,11 @@ app.use(express.json());
 
 // server static files from the assets directory
     // Ensure assets directory exists
-const assetsDir = path.join(__dirname, '../assets');
-if (!fs.existsSync(assetsDir)) {
-  fs.mkdirSync(assetsDir);
-}
-app.use("/assets", express.static("assets"));
+// const assetsDir = path.join(__dirname, 'assets');
+// if (!fs.existsSync(assetsDir)) {
+//   fs.mkdirSync(assetsDir);
+// }
+// app.use("/assets", express.static(assetsDir));
 
 // cookieParser to parse cookies
 app.use(cookieParser());
