@@ -11,7 +11,6 @@ const CreateAlbum = () => {
     const [success, setSuccess] = useState("");
     const [albumLink, setAlbumLink] = useState("");
 
-
     const handleFileChange = (e) => {
         setFiles(Array.from(e.target.files));
         setError("");
@@ -59,8 +58,8 @@ const CreateAlbum = () => {
                 },
             });
 
-            if (!response.ok){
-                 const errorMessage = "Album with this name already exists. Please choose a different name.";
+            if (!response.ok) {
+                const errorMessage = "Album with this name already exists. Please choose a different name.";
                 throw new Error(errorMessage);
             }
 
@@ -93,10 +92,12 @@ const CreateAlbum = () => {
 
             <input
                 type="file"
+                accept="image/jpeg,image/png,image/webp,image/tiff,application/pdf"
                 multiple
                 onChange={handleFileChange}
                 className={styles.fileInput}
             />
+
 
             {files.length > 0 && (
                 <ul className={styles.fileList}>
@@ -118,16 +119,16 @@ const CreateAlbum = () => {
             {error && <p className={styles.errorMessage}>{error}</p>}
             {success && <p className={styles.successMessage}>{success}</p>}
 
-            
+
         </div>
         {albumLink && (
-                <p className={styles.albumLink}>
-                    View Album:{" "}
-                    <a href={`/view/docs/${albumLink}`} target="_blank" rel="noopener noreferrer">
-                        {`/view/docs/${albumLink}`}
-                    </a>
-                </p>
-            )}
+            <p className={styles.albumLink}>
+                View Album:{" "}
+                <a href={`/view/docs/${albumLink}`} target="_blank" rel="noopener noreferrer">
+                    {`/view/docs/${albumLink}`}
+                </a>
+            </p>
+        )}
         <a href="/dashboard" className={styles.redirectLink}>
             Go to Albums
         </a>

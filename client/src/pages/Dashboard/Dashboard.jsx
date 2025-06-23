@@ -9,9 +9,11 @@ const Dashboard = () => {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [albums, setAlbums] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   //get albums from the server
   const getAlbums = async () => {
+    setLoading(true);
     try {
       const token = localStorage.getItem('token');
       const response = await axios.get(`${getAlbumsAPI}`, {
@@ -24,6 +26,8 @@ const Dashboard = () => {
       console.error("Error fetching albums:", error);
       setError("Failed to fetch albums. Please try again later.");
       return [];
+    } finally{
+      setLoading(false);
     }
   };
   // Fetch albums when component mounts
@@ -83,6 +87,7 @@ const Dashboard = () => {
     }
 
     try {
+      setLoading(true);
       const token = localStorage.getItem('token');
       // console.log("Deleting album with secureLink:", secureLink);
       await axios.delete(`${deleteAlbumAPI}`, {
@@ -96,8 +101,15 @@ const Dashboard = () => {
     } catch (error) {
       console.error("Error deleting album:", error);
       setError("Failed to delete album. Please try again later.");
+    } finally{
+      setLoading(false);
     }
+
   }
+
+  if (loading) {
+        return <div className="loading">Loading...</div>;
+    }
 
   return (<>
     <button className={styles.button} onClick={() => window.location.href = '/dashboard/create-album'}>

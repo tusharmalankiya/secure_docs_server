@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import styles from './EditAlbum.module.css';
 import axios from 'axios';
 import { getAlbumDataAPI, updateAlbumNameAPI, deleteAlbumDocAPI, uploadDocumentsAPI } from '../../../../utils/APIs';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 const EditAlbum = () => {
+    const navigate = useNavigate();
+
     const { secureLink } = useParams(); // Assuming you get secureLink from URL params
     const [documents, setDocuments] = useState(null);
     const [selectedFiles, setSelectedFiles] = useState([]);
@@ -109,27 +111,27 @@ const EditAlbum = () => {
         selectedFiles.forEach((file) => {
             formData.append("files", file); // same key for each file
         });
-        try{
+        try {
             const res = await axios.put(`${uploadDocumentsAPI}`, formData, {
-                headers:{
-                    "Content-Type":"multipart/form-data",
+                headers: {
+                    "Content-Type": "multipart/form-data",
                     Authorization: `Bearer ${localStorage.getItem('token')}`,
                 }
             });
-             if (res.status === 200) {
+            if (res.status === 200) {
                 // console.log(res.data);
                 setMessage("Files uploaded successfully.");
                 const newDocs = res.data.files.map(file => (file.storedName));
                 setDocuments(prev => [...prev, ...newDocs]);
                 showMessage('success', `Uploaded to album "${savedAlbumName}" successfully.`);
-            }else{
+            } else {
                 throw new Error(`error with status code ${res.status}`);
             }
-        }catch(error){
+        } catch (error) {
             console.log(error);
             showMessage('error', `Uploaded Failed`);
 
-        }finally{
+        } finally {
             setSelectedFiles([]);
             setLoading(false);
         }
@@ -171,11 +173,14 @@ const EditAlbum = () => {
     };
 
     if (loading) {
-        return <div className={styles.loading}>Loading album data...</div>;
+        return <div className="loading">Loading album data...</div>;
     }
 
 
-    return (
+    return (<>
+            <button onClick={() => navigate(-1)} className={styles.backButton}>
+                Back
+            </button>
         <div className={styles.container}>
             <h1 className={styles.title}>Edit Album</h1>
 
@@ -215,6 +220,7 @@ const EditAlbum = () => {
                 <input
                     type="file"
                     id="fileInput"
+                    accept="image/jpeg,image/png,image/webp,image/tiff,application/pdf"
                     multiple
                     onChange={handleFileChange}
                     className={styles.fileInput}
@@ -253,7 +259,7 @@ const EditAlbum = () => {
                 ))}
             </div>
         </div>
-    );
+   </> );
 };
 
 export default EditAlbum;
