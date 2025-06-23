@@ -34,8 +34,8 @@ services:
     networks:
       - ddrnet
 
-volumes:
-  ddr-build:
+# volumes:
+#   ddr-build:
 
 networks:
   ddrnet:
