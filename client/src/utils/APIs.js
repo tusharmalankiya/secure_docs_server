@@ -1,5 +1,6 @@
 // export const server = "http://192.168.31.119:3001";
-export const server = "";
+export const server = process.env.REACT_APP_API_URL;
+// export const server = "";
 // export const getSecureImagesAPI = `${server}/api/test`;
 export const signUpAPI = `${server}/api/auth/signup`;
 export const loginAPI = `${server}/api/auth/login`;

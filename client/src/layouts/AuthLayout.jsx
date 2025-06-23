@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+// import React, { useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import styles from './AuthLayout.module.css';
 
 const AuthLayout = () => {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(false);
+  // const [loading, setLoading] = useState(false);
 
   const handleLogout = () =>{
     localStorage.removeItem('token');

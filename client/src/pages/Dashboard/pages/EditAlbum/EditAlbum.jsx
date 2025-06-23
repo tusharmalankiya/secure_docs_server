@@ -4,6 +4,10 @@ import axios from 'axios';
 import { getAlbumDataAPI, updateAlbumNameAPI, deleteAlbumDocAPI, uploadDocumentsAPI } from '../../../../utils/APIs';
 import { useNavigate, useParams } from 'react-router-dom';
 
+const MAX_FILE_SIZE_MB = Number(process.env.REACT_APP_MAX_FILE_SIZE);
+const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
+
 const EditAlbum = () => {
     const navigate = useNavigate();
 
@@ -105,6 +109,26 @@ const EditAlbum = () => {
             showMessage('error', 'No files selected to upload.');
             return;
         }
+
+        const validFiles = [];
+        const oversizedFiles = [];
+
+        selectedFiles.forEach(file => {
+            if (file.size <= MAX_FILE_SIZE_BYTES) {
+                validFiles.push(file);
+            } else {
+                oversizedFiles.push(file.name);
+            }
+        });
+
+        if (oversizedFiles.length > 0) {
+            alert(`These files are too large (>${MAX_FILE_SIZE_MB}MB):\n${oversizedFiles.join('\n')}`);
+            setSelectedFiles(validFiles);
+            return;
+        }
+
+
+
         setLoading(true);
         const formData = new FormData();
         formData.append("secureLink", secureLink);
@@ -124,12 +148,17 @@ const EditAlbum = () => {
                 const newDocs = res.data.files.map(file => (file.storedName));
                 setDocuments(prev => [...prev, ...newDocs]);
                 showMessage('success', `Uploaded to album "${savedAlbumName}" successfully.`);
-            } else {
+            }
+            else {
                 throw new Error(`error with status code ${res.status}`);
             }
         } catch (error) {
-            console.log(error);
-            showMessage('error', `Uploaded Failed`);
+            if (error.response && error.response.status === 413) {
+                showMessage('error', error.response.data.error || "File too large");
+            } else {
+                console.log(error);
+                showMessage('error', `Uploaded Failed`);
+            }
 
         } finally {
             setSelectedFiles([]);
@@ -178,9 +207,9 @@ const EditAlbum = () => {
 
 
     return (<>
-            <button onClick={() => navigate('/dashboard/')} className={styles.backButton}>
-                Back
-            </button>
+        <button onClick={() => navigate('/dashboard/')} className={styles.backButton}>
+            Back
+        </button>
         <div className={styles.container}>
             <h1 className={styles.title}>Edit Album</h1>
 
@@ -241,7 +270,7 @@ const EditAlbum = () => {
                     <strong>Selected:</strong>
                     <ul>
                         {selectedFiles.map((file, idx) => (
-                            <li key={idx}>{file.name}</li>
+                            <li key={idx}>{file.name} ({(file.size / (1024 * 1024)).toFixed(2)} MB)</li>
                         ))}
                     </ul>
                 </div>
@@ -259,7 +288,7 @@ const EditAlbum = () => {
                 ))}
             </div>
         </div>
-   </> );
+    </>);
 };
 
 export default EditAlbum;

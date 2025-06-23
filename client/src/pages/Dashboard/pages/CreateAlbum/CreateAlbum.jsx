@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { createAlbumAPI } from "./../../../../utils/APIs";
 import styles from "./CreateAlbum.module.css"; // Make sure this CSS file exists or adapt accordingly
+import axios from "axios";
 
 const CreateAlbum = () => {
     const [albumName, setAlbumName] = useState("");
@@ -49,29 +50,42 @@ const CreateAlbum = () => {
 
 
         try {
-            // Replace with your actual API endpoint
-            const response = await fetch(`${createAlbumAPI}`, {
-                method: "POST",
-                body: formData,
-                headers: {
-                    Authorization: `Bearer ${localStorage.getItem("token")}`, // if using auth
-                },
-            });
-
-            if (!response.ok) {
-                const errorMessage = "Album with this name already exists. Please choose a different name.";
-                throw new Error(errorMessage);
+            const res = await axios.post(`${createAlbumAPI}`, formData,
+                {
+                    headers: {
+                        "Content-Type": "multipart/form-data",
+                        Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                });
+            if (res.status === 200) {
+                setSuccess("Album created successfully!");
+                setAlbumLink(res.data.secureLink);
+                setAlbumName("");
+                setFiles([]);
+            }
+            else {
+                throw new Error(`error with status code ${res.status}`);
             }
 
-            const data = await response.json();
+            // if (!response.ok) {
+            //     const errorMessage = "Album with this name already exists. Please choose a different name.";
+            //     throw new Error(errorMessage);
+            // }
 
-            setSuccess("Album created successfully!");
-            setAlbumLink(data.secureLink);
-            setAlbumName("");
-            setFiles([]);
+
+
         } catch (err) {
-            console.error("Upload error:", err);
-            setError(err.message || "Upload failed. Please try again.");
+            console.log(err);
+            if (err.response && err.response.status === 409) {
+                setError(err.response.data.message);
+            } 
+            else if (err.response && err.response.status === 413) {
+                setError(err.response.data.error);
+            } 
+            else {
+                console.error("Upload error:", err.response);
+                setError(err.message || "Upload failed. Please try again.");
+            }
         } finally {
             setUploading(false);
         }
