@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import styles from './Login.module.css'; // import CSS module
 import { useLocation, useNavigate } from 'react-router-dom';
 import { loginAPI } from '../../utils/APIs';
+import { useAuth } from '../../contexts/AuthContext';
 
 const Login = () => {
+    const { login } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
     const from = location.state?.from?.pathname || "/dashboard/";
@@ -27,7 +29,7 @@ const Login = () => {
 
     const handleSubmit = async e => {
         e.preventDefault();
-
+        setCheckingAuth(true);
         // localStorage.setItem('token', 'loggedIn'); // Clear any existing token
         //  navigate('/dashboard/');
         try {
@@ -41,13 +43,15 @@ const Login = () => {
             console.log('Response:', data);
             if (!res.ok) throw new Error(data.message || 'Login failed');
 
-            localStorage.setItem('token', data.token);
+            // localStorage.setItem('token', data.token);
+            login(data.token);
             navigate(from, { replace: true });
         } catch (err) {
             setError(err.message);
         } finally {
             console.log('Login attempt:', formData);
             setFormData({ username: '', password: '' }); // Reset form data after submission
+            setCheckingAuth(false);
         }
     };
 
