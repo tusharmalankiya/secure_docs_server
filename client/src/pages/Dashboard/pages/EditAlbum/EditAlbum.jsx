@@ -178,7 +178,7 @@ const EditAlbum = () => {
 
 
     return (<>
-            <button onClick={() => navigate(-1)} className={styles.backButton}>
+            <button onClick={() => navigate('/dashboard/')} className={styles.backButton}>
                 Back
             </button>
         <div className={styles.container}>
