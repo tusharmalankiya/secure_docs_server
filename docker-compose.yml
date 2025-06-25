@@ -4,6 +4,8 @@ services:
     build:
       context: ./server
     container_name: ddr-server
+    volumes:
+      - /srv/ddr:/app/assets/
     expose:
       - "3001"
     networks:

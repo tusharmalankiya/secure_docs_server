@@ -118,3 +118,21 @@
 .redirectLink:hover {
   background-color: #218838;
 }
+
+
+.fileItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.deleteButton {
+  background: none;
+  border: none;
+  color: red;
+  cursor: pointer;
+  font-size: 0.7rem;
+  padding: 8px;
+  margin-left: 5px;
+}

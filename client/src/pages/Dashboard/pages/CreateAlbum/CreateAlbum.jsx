@@ -13,12 +13,18 @@ const CreateAlbum = () => {
     const [albumLink, setAlbumLink] = useState("");
 
     const handleFileChange = (e) => {
-        setFiles(Array.from(e.target.files));
+        setFiles(prev => [...prev, ...Array.from(e.target.files)]);
         setError("");
         setSuccess("");
         setAlbumLink("");
 
     };
+
+    const handleRemoveFile = (indexToRemove) => {
+    setFiles((prevFiles) =>
+        prevFiles.filter((_, index) => index !== indexToRemove)
+    );
+};
 
     const handleNameChange = (e) => {
         setAlbumName(e.target.value);
@@ -38,15 +44,16 @@ const CreateAlbum = () => {
             setError("Please select at least one file.");
             return;
         }
-
-        const formData = new FormData();
-        formData.append("albumName", albumName);
-        files.forEach((file) => formData.append("files", file));
-
         setUploading(true);
         setError("");
         setSuccess("");
         setAlbumLink("");
+
+        console.log(files);
+        const formData = new FormData();
+        formData.append("albumName", albumName);
+        files.forEach((file) => formData.append("files", file));
+
 
 
         try {
@@ -78,10 +85,10 @@ const CreateAlbum = () => {
             console.log(err);
             if (err.response && err.response.status === 409) {
                 setError(err.response.data.message);
-            } 
+            }
             else if (err.response && err.response.status === 413) {
                 setError(err.response.data.error);
-            } 
+            }
             else {
                 console.error("Upload error:", err.response);
                 setError(err.message || "Upload failed. Please try again.");
@@ -116,10 +123,21 @@ const CreateAlbum = () => {
             {files.length > 0 && (
                 <ul className={styles.fileList}>
                     {files.map((file, index) => (
-                        <li key={index}>{file.name}</li>
+                        <li key={index} className={styles.fileItem}>
+                            <span>{file.name}</span>
+                            <button
+                                type="button"
+                                onClick={() => handleRemoveFile(index)}
+                                className={styles.deleteButton}
+                                aria-label="Remove file"
+                            >
+                                ❌
+                            </button>
+                        </li>
                     ))}
                 </ul>
             )}
+
 
             <button
                 type="submit"
