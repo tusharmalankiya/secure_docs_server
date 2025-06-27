@@ -16,7 +16,6 @@ exports.getDocumentStructure = async (req, res) => {
       const folderPath = path.join(basePath, folder);
 
       if (fs.existsSync(folderPath)) {
-          console.log(folderPath);
         const files = fs.readdirSync(folderPath)
           .filter(f => f.match(/^page-\d+\.jpg$/i))  // only page-X.jpg
           .sort(); // optional
