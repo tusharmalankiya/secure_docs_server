@@ -2,10 +2,12 @@
 const multer = require('multer');
 const path = require('path');
 const fs = require("fs");
+const crypto = require('crypto');
+
 
 const maxFileSizeMB = Number(process.env.MAX_FILE_SIZE);
 if (isNaN(maxFileSizeMB)) {
-  throw new Error("Invalid MAX_FILE_SIZE environment variable");
+    throw new Error("Invalid MAX_FILE_SIZE environment variable");
 }
 const MAX_FILE_SIZE_BYTES = maxFileSizeMB * 1024 * 1024; // 50MB limit
 
@@ -19,13 +21,16 @@ if (!fs.existsSync(uploadDir)) {
 // Multer storage config
 const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, uploadDir),
-    filename: (req, file, cb) =>
-        cb(null, `${Date.now()}-${file.originalname}`)
+    filename: (req, file, cb) => {
+        const randomName = crypto.randomBytes(16).toString('hex');
+        const ext = path.extname(file.originalname).toLowerCase();
+        cb(null, `${Date.now()}-${randomName}${ext}`)
+    }
 });
 
 const upload = multer({
     storage,
-    limits: { fileSize: MAX_FILE_SIZE_BYTES }, 
+    limits: { fileSize: MAX_FILE_SIZE_BYTES },
 });
 
 

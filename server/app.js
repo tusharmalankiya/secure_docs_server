@@ -44,7 +44,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 //routes
-app.use("/api", commonRoutes);
+app.use("/api/secure-docs", commonRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 

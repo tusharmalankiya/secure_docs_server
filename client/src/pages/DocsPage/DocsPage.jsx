@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react'
 import axios from 'axios';
-import { getSecureImagesAPI } from '../../utils/APIs'; // Adjust the import path as necessary
+import { getSecureDocsAPI } from '../../utils/APIs'; // Adjust the import path as necessary
 import { useNavigate, useParams } from 'react-router-dom';
-import SecureCanvasRenderer from '../Dashboard/components/SecureCanvaRenderer';
+// import SecureCanvasRenderer from '../Dashboard/components/SecureCanvaRenderer';
+import LazySecureStreamedCanvas from '../Dashboard/components/LazySecureStreamedCanvas';
 
 const DocsPage = () => {
     const { docId } = useParams();
-    // const docId = "df85d6b98f632ce2870d843b";
     const [loading, setLoading] = useState(true);
-    const [imagesData, setImagesData] = useState({});
+    const [folderPages, setFolderPages] = useState([]);
+    // const [imagesData, setImagesData] = useState({});
+
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -55,27 +57,56 @@ const DocsPage = () => {
         };
     }, []);
 
+    // useEffect(() => {
+    //     const fetchImagesData = async () => {
+    //         try {
+    //             const res = await axios.get(`${getSecureImagesAPI}`, {
+    //                 params: {
+    //                     docId: docId
+    //                 }
+    //             });
+    //             setImagesData(res.data);
+    //         } catch (err) {
+    //             if (err.status === 404) {
+    //                 navigate("/not-sound");
+    //             }
+    //             console.error("Error fetching images data", err.status);
+    //         } finally {
+    //             setLoading(false);
+    //         }
+    //     };
+
+    //     fetchImagesData();
+    // }, [navigate, docId]);
+
     useEffect(() => {
-        const fetchImagesData = async () => {
+        const loadStructure = async () => {
             try {
-                const res = await axios.get(`${getSecureImagesAPI}`, {
-                    params: {
-                        docId: docId
+                const res = await axios.get(`${getSecureDocsAPI}/${docId}/structure`);
+                const folders = res.data.folders;
+
+                // Convert to flat array like: [{folderName, pageNumber}]
+                const pages = [];
+                Object.entries(folders).forEach(([folder, count]) => {
+                    for (let i = 1; i <= count; i++) {
+                        pages.push({ folderName: folder, pageNumber: i });
                     }
                 });
-                setImagesData(res.data);
+                
+                setFolderPages(pages);
             } catch (err) {
                 if (err.status === 404) {
-                    navigate("/");
+                    navigate("/not-found");
                 }
                 console.error("Error fetching images data", err.status);
             } finally {
                 setLoading(false);
             }
+
         };
 
-        fetchImagesData();
-    }, [navigate, docId]);
+        loadStructure();
+    }, []);
 
     // Styles object (CSS-in-JS)
     const styles = {
@@ -122,33 +153,26 @@ const DocsPage = () => {
 
     return (
         <div style={styles.body}>
-            {Object.keys(imagesData).map(folder => (
+            {/* {Object.keys(imagesData).map(folder => (
                 <div key={folder}>
                     {imagesData[folder].map((base64, idx) => (
                         <SecureCanvasRenderer
                             key={idx}
-                            base64={base64}
-                            watermarkText={`DO NOT COPY WITHOUT PERMISSION`} // Optional watermark
+                            base64={base64} // Optional watermark
                         />
                     ))}
                 </div>
-            ))}
+            ))} */}
 
-            {/* {<>
-                {Object.keys(imagesData).map(folder => (
-                    <div key={folder}>
-                        {imagesData[folder].map((base64, idx) => (
-                            <img
-                                className="doc-page"
-                                style={styles.docPage}
-                                key={idx}
-                                src={`data:image/jpeg;base64,${base64}`}
-                                alt={`Page ${idx + 1}`}
-                            />
-                        ))}
-                    </div>
-                ))}
-            </>} */}
+            {folderPages.map(({ folderName, pageNumber }, idx) => (
+                <LazySecureStreamedCanvas
+                    key={`${folderName}-${pageNumber}`}
+                    docId={docId}
+                    folderName={folderName}
+                    pageNumber={pageNumber}
+                    pageCount={idx + 1}
+                />
+            ))}
 
             {/* Transparent overlay blocks all mouse interactions */}
             <div style={overlayStyle} />

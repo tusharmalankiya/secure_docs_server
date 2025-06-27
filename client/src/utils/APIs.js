@@ -1,7 +1,7 @@
 export const server = process.env.REACT_APP_API_URL;
 export const signUpAPI = `${server}/api/auth/signup`;
 export const loginAPI = `${server}/api/auth/login`;
-export const getSecureImagesAPI = `${server}/api/get-secure-images`;
+export const getSecureDocsAPI = `${server}/api/secure-docs`;
 export const createAlbumAPI = `${server}/api/dashboard/create-album`;
 export const getAlbumsAPI = `${server}/api/dashboard/get-albums`;
 export const getAlbumDataAPI = `${server}/api/dashboard/get-album-data`;
