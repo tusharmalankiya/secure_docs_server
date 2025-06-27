@@ -26,7 +26,7 @@ module.exports.createAlbum = async (req, res) => {
             convertFiles(element.storedName, secureLink);
         });
 
-
+        
         const folderNames = filesInfo.map(file => file.storedName);
         // save to the database
 
@@ -175,11 +175,11 @@ module.exports.uploadDocuments = async (req, res) => {
         // save to the database
         const doc = await Document.findOne({ secureLink });
         if (!doc) {
-            return res.status(404).json({message: "File does not found"});
-        } 
+            return res.status(404).json({ message: "File does not found" });
+        }
         // If document exists, update it
-            doc.filesInfo.push(...folderNames);
-            await doc.save();
+        doc.filesInfo.push(...folderNames);
+        await doc.save();
 
         console.log("Files uploaded successfully:", doc);
 
@@ -197,7 +197,7 @@ module.exports.uploadDocuments = async (req, res) => {
 
 const deleteFolder = (path) => {
     if (fs.existsSync(path)) {
-        fs.rmdirSync(path, { recursive: true });
+        fs.rmSync(path, { recursive: true });
         console.log(`Album folder deleted: ${path}`);
     }
     else {

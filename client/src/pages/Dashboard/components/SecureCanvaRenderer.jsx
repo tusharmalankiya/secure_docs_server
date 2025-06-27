@@ -15,29 +15,29 @@ const SecureCanvasRenderer = ({ base64, watermarkText }) => {
       canvas.height = img.height;
       ctx.drawImage(img, 0, 0);
 
-      if (watermarkText) {
-        // ctx.font = '20px Arial';
-        // ctx.fillStyle = 'rgba(255, 0, 0, 0.3)';
-        ctx.font = '48px Arial'; // Font size and family
-        ctx.fillStyle = 'rgba(255, 0, 0, 0.15)'; // Black color with 50% opacity
-        ctx.textAlign = 'center'; // Center text horizontally
-        ctx.textBaseline = 'middle'; // Center text vertically
+      // if (watermarkText) {
+      //   // ctx.font = '20px Arial';
+      //   // ctx.fillStyle = 'rgba(255, 0, 0, 0.3)';
+      //   ctx.font = '48px Arial'; // Font size and family
+      //   ctx.fillStyle = 'rgba(255, 0, 0, 0.15)'; // Black color with 50% opacity
+      //   ctx.textAlign = 'center'; // Center text horizontally
+      //   ctx.textBaseline = 'middle'; // Center text vertically
 
-        // Save the current context state before rotation
-        ctx.save();
+      //   // Save the current context state before rotation
+      //   ctx.save();
 
-        // Move to the center of the canvas
-        ctx.translate(canvas.width / 2, canvas.height / 2);
+      //   // Move to the center of the canvas
+      //   ctx.translate(canvas.width / 2, canvas.height / 2);
 
-        // Rotate the context by -45 degrees (diagonal effect)
-        ctx.rotate(-Math.PI / 4); // -45 degrees for clockwise rotation
+      //   // Rotate the context by -45 degrees (diagonal effect)
+      //   ctx.rotate(-Math.PI / 4); // -45 degrees for clockwise rotation
 
-        // Draw the watermark text at the center after rotation
-        ctx.fillText(watermarkText, 0, 0);
+      //   // Draw the watermark text at the center after rotation
+      //   ctx.fillText(watermarkText, 0, 0);
 
-        // Restore the canvas to its original state
-        ctx.restore();
-      }
+      //   // Restore the canvas to its original state
+      //   ctx.restore();
+      // }
     };
 
     const preventDefault = (e) => e.preventDefault();

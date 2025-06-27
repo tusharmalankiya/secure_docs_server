@@ -9,7 +9,7 @@ const userSchema = new mongoose.Schema(
 
         albumName: {
             type: String,
-            unique: true,
+            // unique: true,
             required: true,
         },
 
