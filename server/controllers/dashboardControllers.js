@@ -2,6 +2,8 @@ const convertFiles = require("./../services/convertDocuments");
 const Document = require("./../models/Document");
 const crypto = require('crypto');
 const fs = require('fs');
+const path = require('path');
+const fsp = require('fs').promises;
 
 // controller function for getting the dashboard page
 module.exports.getDashboardPage = (req, res) => {
@@ -191,6 +193,62 @@ module.exports.uploadDocuments = async (req, res) => {
     } catch (err) {
         console.error(err);
         return res.status(500).json({ message: 'Server error' });
+    }
+};
+
+module.exports.updateDocsOrder = async (req, res) => {
+    const { secureLink, newOrder } = req.body;
+
+    try {
+        const doc = await Document.findOne({ secureLink: secureLink });
+        if (!doc) {
+            return res.status(404).json({ message: 'Album not found' });
+        }
+
+        doc.filesInfo = newOrder;
+        await doc.save();
+
+        return res.status(200).json({ message: 'Documents order updated successfully' });
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ message: 'Server error' });
+    }
+};
+
+module.exports.getConvertedDoc = async (req, res) => {
+    const { secureLink, docName } = req.params;
+    const docPath = path.join(__dirname, `../assets/converted/${secureLink}/${docName}`);
+
+    try {
+        const files = await fsp.readdir(docPath);
+        const imageFiles = files.filter(file => file.endsWith('.jpg') || file.endsWith('.jpeg') || file.endsWith('.png') || file.endsWith('.webp') || file.endsWith('.tiff'))
+                                .sort((a, b) => {
+                                    const pageNumA = parseInt(a.match(/page-(\d+)\.jpg/)?.[1] || 0);
+                                    const pageNumB = parseInt(b.match(/page-(\d+)\.jpg/)?.[1] || 0);
+                                    return pageNumA - pageNumB;
+                                });
+
+        if (imageFiles.length === 0) {
+            return res.status(404).json({ message: 'No preview available for this document.' });
+        }
+
+        const imageDataPromises = imageFiles.map(async (file) => {
+            const filePath = path.join(docPath, file);
+            const imageBuffer = await fsp.readFile(filePath);
+            const mimeType = `image/${path.extname(file).substring(1)}`; // e.g., image/jpeg
+            return `data:${mimeType};base64,${imageBuffer.toString('base64')}`;
+        });
+
+        const imageData = await Promise.all(imageDataPromises);
+
+        return res.status(200).json({ imageData });
+
+    } catch (err) {
+        console.error("Error fetching converted document:", err);
+        if (err.code === 'ENOENT') {
+            return res.status(404).json({ message: 'Document not found or not converted.' });
+        }
+        return res.status(500).json({ message: 'Server error while fetching document preview.' });
     }
 };
 

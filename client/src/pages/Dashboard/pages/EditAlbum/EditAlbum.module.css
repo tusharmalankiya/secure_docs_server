@@ -241,3 +241,20 @@
   box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.3);
 }
 
+.progressBarContainer {
+    width: 100%;
+    background-color: #e0e0e0;
+    border-radius: 5px;
+    margin-top: 15px;
+    overflow: hidden;
+}
+
+.progressBar {
+    height: 20px;
+    background-color: #4CAF50;
+    text-align: center;
+    color: white;
+    line-height: 20px;
+    border-radius: 5px;
+    transition: width 0.3s ease-in-out;
+}

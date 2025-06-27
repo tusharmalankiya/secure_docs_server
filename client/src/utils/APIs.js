@@ -9,3 +9,5 @@ export const updateAlbumNameAPI = `${server}/api/dashboard/update-album-name`;
 export const deleteAlbumDocAPI = `${server}/api/dashboard/delete-album-doc`;
 export const deleteAlbumAPI = `${server}/api/dashboard/delete-album`;
 export const uploadDocumentsAPI = `${server}/api/dashboard/upload-documents`;
+export const updateDocsOrderAPI = `${server}/api/dashboard/update-docs-order`;
+export const getConvertedDocAPI = `${server}/api/dashboard/get-converted-doc`;

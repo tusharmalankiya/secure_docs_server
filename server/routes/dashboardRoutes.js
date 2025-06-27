@@ -14,6 +14,7 @@ const dashboardControllers = require("./../controllers/dashboardControllers");
 router.get("/", dashboardControllers.getDashboardPage);
 router.get("/get-albums", verifyToken, dashboardControllers.getAlbums);
 router.get("/get-album-data/:secureLink", verifyToken, dashboardControllers.getAlbumData);
+router.get("/get-converted-doc/:secureLink/:docName", verifyToken, dashboardControllers.getConvertedDoc);
 
 // post routes: POST /api/dashboard
 router.post('/create-album', verifyToken, uploadMultipleFiles('files'), checkForAlbum, dashboardControllers.createAlbum);
@@ -21,6 +22,7 @@ router.post('/create-album', verifyToken, uploadMultipleFiles('files'), checkFor
 // update routes
 router.put('/upload-documents', verifyToken, uploadMultipleFiles('files'), dashboardControllers.uploadDocuments);
 router.put('/update-album-name', verifyToken, dashboardControllers.updateAlbumName);
+router.put('/update-docs-order', verifyToken, dashboardControllers.updateDocsOrder);
 
 // delete routes
 router.delete('/delete-album', verifyToken, dashboardControllers.deleteAlbum);

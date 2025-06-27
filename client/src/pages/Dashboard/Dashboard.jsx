@@ -35,51 +35,13 @@ const Dashboard = () => {
     const fetchAlbums = async () => {
       const fetchedAlbums = await getAlbums();
       if (fetchedAlbums && fetchedAlbums.length > 0) {
-        setAlbums([...albums, ...fetchedAlbums]); // Assuming albums is a state variable, you might want to use setState here
+        setAlbums([...albums, ...fetchedAlbums]);
       } else {
         setError("No albums found.");
       }
     };
     fetchAlbums();
   }, []);
-
-
-  // const handleFileChange = (e) => {
-  //   setFiles(Array.from(e.target.files)); // Convert FileList to Array
-  // };
-
-  // const handleUpload = async () => {
-  //   if (files.length === 0) {
-  //     setError("Please select at least one file to upload.");
-  //     return;
-  //   }
-
-  //   const formData = new FormData();
-  //   files.forEach((file, index) => {
-  //     formData.append("files", file); // Your server must handle multiple files under same key
-  //   });
-
-  //   setUploading(true);
-  //   setError(null);
-  //   setSuccess(null);
-
-  //   try {
-  //     const token = localStorage.getItem('token');
-  //     const response = await axios.post(`${uploadDocumentsAPI}`, formData, {
-  //       headers: {
-  //         'Content-Type': 'multipart/form-data',
-  //         Authorization: `Bearer ${token}`
-  //       }
-  //     });
-  //     // console.log(response.data);
-  //     setSuccess("Files uploaded successfully!");
-  //   } catch (err) {
-  //     setError("Error uploading files. Please try again.");
-  //   } finally {
-  //     setUploading(false);
-  //     setFiles([]); // Clear files after upload
-  //   }
-  // };
 
   const handleDeleteAlbum = async (secureLink) => {
     if (!window.confirm("Are you sure you want to delete this album?")) {
@@ -115,36 +77,6 @@ const Dashboard = () => {
     <button className={styles.button} onClick={() => window.location.href = '/dashboard/create-album'}>
       Create a new Album
     </button>
-
-    {/* <div className={styles.uploadContainer}>
-      <h2 className={styles.heading}>Upload Documents</h2>
-
-      <input
-        type="file"
-        multiple
-        onChange={handleFileChange}
-        className={styles.fileInput}
-      />
-
-      {files.length > 0 && (
-        <ul className={styles.fileList}>
-          {files.map((file, index) => (
-            <li key={index}>{file.name}</li>
-          ))}
-        </ul>
-      )}
-
-      <button
-        onClick={handleUpload}
-        className={styles.uploadBtn}
-        disabled={uploading}
-      >
-        {uploading ? "Uploading..." : "Upload"}
-      </button>
-
-      {error && <p className={styles.errorMessage}>{error}</p>}
-      {success && <p className={styles.successMessage}>{success}</p>}
-    </div> */}
 
     {error && <p className={styles.errorMessage}>{error}</p>}
     {success && <p className={styles.successMessage}>{success}</p>}

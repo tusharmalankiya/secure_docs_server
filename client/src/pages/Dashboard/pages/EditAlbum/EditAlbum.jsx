@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import styles from './EditAlbum.module.css';
 import axios from 'axios';
-import { getAlbumDataAPI, updateAlbumNameAPI, deleteAlbumDocAPI, uploadDocumentsAPI } from '../../../../utils/APIs';
+import { getAlbumDataAPI, updateAlbumNameAPI, deleteAlbumDocAPI, uploadDocumentsAPI, updateDocsOrderAPI } from '../../../../utils/APIs';
+import DocumentPreviewModal from '../../../../components/DocumentPreviewModal';
 import { useNavigate, useParams } from 'react-router-dom';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 
 const MAX_FILE_SIZE_MB = Number(process.env.REACT_APP_MAX_FILE_SIZE);
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
@@ -18,6 +20,14 @@ const EditAlbum = () => {
     const [savedAlbumName, setSavedAlbumName] = useState("");
     const [albumName, setAlbumName] = useState(savedAlbumName);
     const [loading, setLoading] = useState(false);
+    const [isUpdatingOrder, setIsUpdatingOrder] = useState(false);
+    const [deletingDoc, setDeletingDoc] = useState(null);
+    const [isUploading, setIsUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0); // New state for upload progress
+    const [isSavingAlbumName, setIsSavingAlbumName] = useState(false);
+    const [showPreviewModal, setShowPreviewModal] = useState(false);
+    const [previewDocName, setPreviewDocName] = useState(null);
+
 
     // get album data from the server
     useEffect(() => {
@@ -58,7 +68,7 @@ const EditAlbum = () => {
             showMessage('error', 'Album name cannot be empty.');
             return;
         }
-        setLoading(true);
+        setIsSavingAlbumName(true);
         try {
             const response = await axios.put(updateAlbumNameAPI, {
                 secureLink: secureLink,
@@ -82,7 +92,7 @@ const EditAlbum = () => {
             showMessage('error', 'Failed to update album name.');
             return;
         } finally {
-            setLoading(false);
+            setIsSavingAlbumName(false);
         }
         // Update the saved album name in state
         showMessage('success', 'Album name saved successfully.');
@@ -129,7 +139,7 @@ const EditAlbum = () => {
 
 
 
-        setLoading(true);
+        setIsUploading(true);
         const formData = new FormData();
         formData.append("secureLink", secureLink);
         selectedFiles.forEach((file) => {
@@ -140,7 +150,11 @@ const EditAlbum = () => {
                 headers: {
                     "Content-Type": "multipart/form-data",
                     Authorization: `Bearer ${localStorage.getItem('token')}`,
-                }
+                },
+                onUploadProgress: (progressEvent) => {
+                    const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    setUploadProgress(percentCompleted);
+                },
             });
             if (res.status === 200) {
                 // console.log(res.data);
@@ -162,7 +176,7 @@ const EditAlbum = () => {
 
         } finally {
             setSelectedFiles([]);
-            setLoading(false);
+            setIsUploading(false);
         }
 
     };
@@ -172,7 +186,7 @@ const EditAlbum = () => {
             showMessage('error', 'Document name is required for deletion.');
             return;
         }
-        setLoading(true);
+        setDeletingDoc(docName);
         try {
             const response = await axios.delete(deleteAlbumDocAPI, {
                 data: {
@@ -197,8 +211,46 @@ const EditAlbum = () => {
             return;
         }
         finally {
-            setLoading(false);
+            setDeletingDoc(null);
         }
+    };
+
+    const handleOnDragEnd = async (result) => {
+        if (!result.destination) return;
+
+        const items = Array.from(documents);
+        const [reorderedItem] = items.splice(result.source.index, 1);
+        items.splice(result.destination.index, 0, reorderedItem);
+
+        setDocuments(items);
+        setIsUpdatingOrder(true);
+
+        try {
+            await axios.put(updateDocsOrderAPI, {
+                secureLink: secureLink,
+                newOrder: items,
+            }, {
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
+                },
+            });
+            showMessage('success', 'Documents order updated successfully.');
+        } catch (error) {
+            console.error("Error updating documents order:", error);
+            showMessage('error', 'Failed to update documents order.');
+            // Optionally, revert the state change
+            const oldItems = Array.from(documents);
+            const [reorderedItem] = oldItems.splice(result.destination.index, 1);
+            oldItems.splice(result.source.index, 0, reorderedItem);
+            setDocuments(oldItems);
+        } finally {
+            setIsUpdatingOrder(false);
+        }
+    };
+
+    const handlePreview = (docName) => {
+        setPreviewDocName(docName);
+        setShowPreviewModal(true);
     };
 
     if (loading) {
@@ -207,6 +259,12 @@ const EditAlbum = () => {
 
 
     return (<>
+        <DocumentPreviewModal
+            secureLink={secureLink}
+            docName={previewDocName}
+            onClose={() => setShowPreviewModal(false)}
+            show={showPreviewModal}
+        />
         <button onClick={() => navigate('/dashboard/')} className={styles.backButton}>
             Back
         </button>
@@ -228,7 +286,7 @@ const EditAlbum = () => {
                         <button
                             className={styles.saveNameBtn}
                             onClick={saveAlbumName}
-                            disabled={!albumName.trim()}
+                            disabled={!albumName.trim() || isSavingAlbumName}
                         >
                             Save
                         </button>
@@ -259,11 +317,19 @@ const EditAlbum = () => {
                 <button
                     className={styles.uploadBtn}
                     onClick={handleUpload}
-                    disabled={selectedFiles.length === 0}
+                    disabled={selectedFiles.length === 0 || isUploading}
                 >
-                    Upload
+                    {isUploading ? 'Uploading...' : 'Upload'}
                 </button>
             </div>
+
+            {isUploading && (
+                <div className={styles.progressBarContainer}>
+                    <div className={styles.progressBar} style={{ width: `${uploadProgress}%` }}>
+                        {uploadProgress}%
+                    </div>
+                </div>
+            )}
 
             {selectedFiles.length > 0 && (
                 <div className={styles.previewBox}>
@@ -271,22 +337,44 @@ const EditAlbum = () => {
                     <ul>
                         {selectedFiles.map((file, idx) => (
                             <li key={idx}>{file.name} ({(file.size / (1024 * 1024)).toFixed(2)} MB)</li>
-                        ))}
+                        ))
+                    }
                     </ul>
                 </div>
             )}
 
-            <div className={styles.documentList}>
-                {documents?.length === 0 && <p className={styles.empty}>No documents uploaded yet.</p>}
-                {documents && documents?.map((doc, index) => (
-                    <div key={index} className={styles.docCard}>
-                        <span className={styles.docName}>{doc}</span>
-                        <button className={styles.deleteBtn} onClick={() => handleDelete(doc)}>
-                            🗑️
-                        </button>
-                    </div>
-                ))}
-            </div>
+            <DragDropContext onDragEnd={handleOnDragEnd}>
+                <Droppable droppableId="documents">
+                    {(provided) => (
+                        <div className={styles.documentList} {...provided.droppableProps} ref={provided.innerRef}>
+                            {isUpdatingOrder && <div className="loading">Updating order...</div>}
+                            {documents?.length === 0 && <p className={styles.empty}>No documents uploaded yet.</p>}
+                            {documents && documents?.map((doc, index) => (
+                                <Draggable key={doc} draggableId={doc} index={index}>
+                                    {(provided) => (
+                                        <div
+                                            ref={provided.innerRef}
+                                            {...provided.draggableProps}
+                                            {...provided.dragHandleProps}
+                                            className={styles.docCard}
+                                        >
+                                            <span className={styles.docName} onClick={() => handlePreview(doc)}>{doc}</span>
+                                            {deletingDoc === doc ? (
+                                                <div className="loading">Deleting...</div>
+                                            ) : (
+                                                <button className={styles.deleteBtn} onClick={() => handleDelete(doc)}>
+                                                    🗑️
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
+                                </Draggable>
+                            ))}
+                            {provided.placeholder}
+                        </div>
+                    )}
+                </Droppable>
+            </DragDropContext>
         </div>
     </>);
 };

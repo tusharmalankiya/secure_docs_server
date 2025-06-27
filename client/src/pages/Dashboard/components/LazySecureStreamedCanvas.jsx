@@ -5,7 +5,8 @@ import { getSecureDocsAPI } from '../../../utils/APIs';
 const LazySecureStreamedCanvas = ({ docId, folderName, pageNumber, pageCount }) => {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
-  const [visible, setVisible] = useState(false);
+  // const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
@@ -24,26 +25,26 @@ const LazySecureStreamedCanvas = ({ docId, folderName, pageNumber, pageCount }) 
     return () => window.removeEventListener('resize', setVh); // cleanup
   }, []);
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-        }
-      },
-      { threshold: 0.05 }
-    );
+  //  useEffect(() => {
+  //   const observer = new IntersectionObserver(
+  //     ([entry]) => {
+  //       if (entry.isIntersecting) {
+  //         setVisible(true);
+  //       }
+  //     },
+  //     { threshold: 0.05 }
+  //   );
 
-    const container = containerRef.current;
+  //   const container = containerRef.current;
 
-    if (container) {
-      observer.observe(container);
-    }
+  //   if (container) {
+  //     observer.observe(container);
+  //   }
 
-    return () => {
-      if (container) observer.unobserve(container);
-    };
-  }, []);
+  //   return () => {
+  //     if (container) observer.unobserve(container);
+  //   };
+  // }, []);
 
   useEffect(() => {
     if (!visible || loaded || loading) return;

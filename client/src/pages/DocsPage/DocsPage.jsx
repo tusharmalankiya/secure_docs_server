@@ -106,7 +106,7 @@ const DocsPage = () => {
         };
 
         loadStructure();
-    }, []);
+    }, [docId, navigate]);
 
     // Styles object (CSS-in-JS)
     const styles = {
