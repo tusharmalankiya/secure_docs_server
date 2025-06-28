@@ -12,6 +12,7 @@ const CreateAlbum = () => {
     const [albumLink, setAlbumLink] = useState("");
     const [removingFile, setRemovingFile] = useState(null);
     const [isDragging, setIsDragging] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0); // New state for upload progress
     const fileInputRef = useRef(null);
 
 
@@ -60,6 +61,7 @@ const CreateAlbum = () => {
             return;
         }
         setUploading(true);
+        setUploadProgress(0); // Reset progress
         setError("");
         setSuccess("");
         setAlbumLink("");
@@ -77,6 +79,10 @@ const CreateAlbum = () => {
                     headers: {
                         "Content-Type": "multipart/form-data",
                         Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    },
+                    onUploadProgress: (progressEvent) => {
+                        const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                        setUploadProgress(percentCompleted);
                     },
                 });
             if (res.status === 200) {
@@ -110,6 +116,7 @@ const CreateAlbum = () => {
             }
         } finally {
             setUploading(false);
+            setUploadProgress(0); // Reset progress after upload completes or fails
         }
     };
 
@@ -181,6 +188,13 @@ const CreateAlbum = () => {
                 />
             </div>
 
+            {uploading && (
+                <div className={styles.progressBarContainer}>
+                    <div className={styles.progressBar} style={{ width: `${uploadProgress}%` }}>
+                        {uploadProgress}%
+                    </div>
+                </div>
+            )}
 
 
             {files.length > 0 && (

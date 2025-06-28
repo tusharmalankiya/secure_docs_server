@@ -82,6 +82,24 @@
   text-align: center;
 }
 
+.progressBarContainer {
+  width: 100%;
+  background-color: #e0e0e0;
+  border-radius: 5px;
+  margin-top: 1rem;
+  overflow: hidden;
+}
+
+.progressBar {
+  height: 20px;
+  background-color: #4CAF50;
+  text-align: center;
+  color: white;
+  line-height: 20px;
+  border-radius: 5px;
+  transition: width 0.5s ease-in-out;
+}
+
 
 .albumLink {
   margin-top: 1rem;
