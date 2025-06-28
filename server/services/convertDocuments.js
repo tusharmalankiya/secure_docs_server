@@ -26,7 +26,7 @@ const convertFiles = async (fileName, secureLink, watermarkText = 'CONFIDENTIAL'
       const svgOverlay = `
         <svg width="${metadata.width}" height="${metadata.height}">
           <text x="50%" y="50%" font-size="48" text-anchor="middle"
-            fill="rgba(255,0,0,0.15)" transform="rotate(-45, ${metadata.width / 2}, ${metadata.height / 2})"
+            fill="rgba(255,0,0,0.05)" transform="rotate(-45, ${metadata.width / 2}, ${metadata.height / 2})"
             font-family="Arial, sans-serif">
             ${watermarkText}
           </text>

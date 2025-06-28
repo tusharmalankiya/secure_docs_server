@@ -1,5 +1,4 @@
-// src/pages/CreateAlbum.jsx
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { createAlbumAPI } from "./../../../../utils/APIs";
 import styles from "./CreateAlbum.module.css"; // Make sure this CSS file exists or adapt accordingly
 import axios from "axios";
@@ -11,20 +10,36 @@ const CreateAlbum = () => {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
     const [albumLink, setAlbumLink] = useState("");
+    const [removingFile, setRemovingFile] = useState(null);
+    const [isDragging, setIsDragging] = useState(false);
+    const fileInputRef = useRef(null);
 
-    const handleFileChange = (e) => {
-        setFiles(prev => [...prev, ...Array.from(e.target.files)]);
+
+    const addFiles = (newFiles) => {
+        const uniqueNewFiles = newFiles.filter(
+            (newFile) => !files.some((file) => file.name === newFile.name && file.size === newFile.size)
+        );
+        setFiles((prev) => [...prev, ...uniqueNewFiles]);
         setError("");
         setSuccess("");
         setAlbumLink("");
+    };
 
+    const handleFileChange = (e) => {
+        const newFiles = Array.from(e.target.files);
+        addFiles(newFiles);
     };
 
     const handleRemoveFile = (indexToRemove) => {
-    setFiles((prevFiles) =>
-        prevFiles.filter((_, index) => index !== indexToRemove)
-    );
-};
+        setRemovingFile(indexToRemove); // Set the file to be removed
+        setTimeout(() => {
+            setFiles((prevFiles) =>
+                prevFiles.filter((_, index) => index !== indexToRemove)
+            );
+            setRemovingFile(null); // Reset after removal
+        }, 1000); // Simulate a 1-second delay
+    };
+
 
     const handleNameChange = (e) => {
         setAlbumName(e.target.value);
@@ -98,6 +113,43 @@ const CreateAlbum = () => {
         }
     };
 
+    const handleDragEnter = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(true);
+    };
+
+    const handleDragLeave = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+    };
+
+    const handleDragOver = (e) => {
+        e.preventDefault();
+        e.stopPropagation(); // Necessary to allow dropping
+        e.dataTransfer.dropEffect = 'copy';
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+        const newFiles = Array.from(e.dataTransfer.files);
+
+        console.log("Dropped files:", newFiles);
+
+        if (!newFiles.length) {
+            console.warn("Drop event triggered, but no files found.");
+            return;
+        }
+        addFiles(newFiles);
+    };
+
+    const handleDropZoneClick = () => {
+        fileInputRef.current.click();
+    };
+
     return (<>
         <div className={styles.uploadContainer}>
             <h2 className={styles.heading}>Create Album</h2>
@@ -111,13 +163,24 @@ const CreateAlbum = () => {
                 required
             />
 
-            <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/tiff,application/pdf"
-                multiple
-                onChange={handleFileChange}
-                className={styles.fileInput}
-            />
+            <div
+                onDrop={handleDrop}
+                onDragOver={handleDragOver}
+                onDragEnter={handleDragEnter}
+                onDragLeave={handleDragLeave}
+                onClick={handleDropZoneClick}
+                className={`${styles.dropZone} ${isDragging ? styles.dragging : ''}`}>
+                <p>Drag and drop files here, or click to select files</p>
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/tiff,application/pdf"
+                    multiple
+                    onChange={handleFileChange}
+                    className={styles.fileInput}
+                />
+            </div>
+
 
 
             {files.length > 0 && (
@@ -129,9 +192,10 @@ const CreateAlbum = () => {
                                 type="button"
                                 onClick={() => handleRemoveFile(index)}
                                 className={styles.deleteButton}
+                                disabled={removingFile === index} // Disable button when removing
                                 aria-label="Remove file"
                             >
-                                ❌
+                                {removingFile === index ? "Removing..." : "❌"}
                             </button>
                         </li>
                     ))}
@@ -168,3 +232,5 @@ const CreateAlbum = () => {
 };
 
 export default CreateAlbum;
+
+
