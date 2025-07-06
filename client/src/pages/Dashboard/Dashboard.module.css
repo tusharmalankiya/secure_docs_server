@@ -211,3 +211,38 @@
 .deleteBtn:hover {
     background-color: #e60000;
 } */
+
+.activateBtn {
+  background-color: #2ecc71; /* green */
+  padding: 6px 10px;
+  font-size: 14px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  color: white;
+  transition: background-color 0.2s ease;
+}
+
+.activateBtn:hover {
+  background-color: #27ae60;
+}
+
+.deactivateBtn {
+  background-color: #e67e22; /* orange */
+  padding: 6px 10px;
+  font-size: 14px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  color: white;
+  transition: background-color 0.2s ease;
+}
+
+.deactivateBtn:hover {
+  background-color: #ca6f1e;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

@@ -73,7 +73,7 @@ module.exports.getAlbums = async (req, res) => {
     const userId = req.userId;
 
     try {
-        const albums = await Document.find({ owner: userId }).select('albumName secureLink filesInfo createdAt').sort({ createdAt: -1 });
+        const albums = await Document.find({ owner: userId }).select('albumName secureLink filesInfo active createdAt').sort({ createdAt: -1 });
         if (!albums || albums.length === 0) {
             return res.status(404).json({ message: 'No albums found' });
         }
@@ -265,6 +265,36 @@ module.exports.getConvertedDoc = async (req, res) => {
         }
         return res.status(500).json({ message: 'Server error while fetching document preview.' });
     }
+};
+
+
+// Update active status of an album
+module.exports.updateActiveStatus = async (req, res) => {
+  const { secureLink, active } = req.body;
+
+  if (typeof secureLink !== "string" || typeof active !== "boolean") {
+    return res.status(400).json({ message: "Invalid input" });
+  }
+
+  try {
+    const updatedAlbum = await Document.findOneAndUpdate(
+      { secureLink },
+      { active },
+      { new: true } // Return updated document
+    );
+
+    if (!updatedAlbum) {
+      return res.status(404).json({ message: "Album not found" });
+    }
+
+    return res.status(200).json({
+      message: "Album status updated successfully",
+      active: updatedAlbum.active,
+    });
+  } catch (err) {
+    console.error("Error toggling album status:", err);
+    return res.status(500).json({ message: "Internal server error" });
+  }
 };
 
 

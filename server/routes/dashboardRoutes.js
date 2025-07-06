@@ -23,6 +23,7 @@ router.post('/create-album', verifyToken, uploadMultipleFiles('files'), checkFor
 router.put('/upload-documents', verifyToken, uploadMultipleFiles('files'), dashboardControllers.uploadDocuments);
 router.put('/update-album-name', verifyToken, dashboardControllers.updateAlbumName);
 router.put('/update-docs-order', verifyToken, dashboardControllers.updateDocsOrder);
+router.put('/update-active-status', verifyToken, dashboardControllers.updateActiveStatus);
 
 // delete routes
 router.delete('/delete-album', verifyToken, dashboardControllers.deleteAlbum);

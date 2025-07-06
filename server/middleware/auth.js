@@ -12,7 +12,7 @@ const verifyToken = (req, res, next) => {
   const token = authHeader.split(' ')[1];
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    console.log(decoded);
+    // console.log(decoded);
     req.userId = decoded.userId; // make userId available to route
     next();
   } catch (err) {

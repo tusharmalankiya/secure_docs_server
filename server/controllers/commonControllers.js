@@ -6,7 +6,7 @@ exports.getDocumentStructure = async (req, res) => {
   const { docId } = req.params;
 
   try {
-    const doc = await Document.findOne({ secureLink: docId }).select('filesInfo');
+    const doc = await Document.findOne({ secureLink: docId, active: true }).select('filesInfo');
     if (!doc) return res.status(404).json({ error: 'Document not found' });
 
     const basePath = path.join(__dirname, `../assets/converted/${docId}`);
