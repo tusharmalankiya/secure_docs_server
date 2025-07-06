@@ -25,6 +25,10 @@ const userSchema = new mongoose.Schema(
             required: true,
             default: []
 
+        },
+        active: {
+            type: Boolean,
+            default: false
         }
         // createdAt: {
         //     type: Date,

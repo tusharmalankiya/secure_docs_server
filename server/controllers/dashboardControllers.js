@@ -5,10 +5,25 @@ const fs = require('fs');
 const path = require('path');
 const fsp = require('fs').promises;
 
+
 // controller function for getting the dashboard page
 module.exports.getDashboardPage = (req, res) => {
     res.status(200).json({ message: "Welcome to Dashboard Page" });
 };
+
+// module.exports.updatemany = async (req, res) => {
+//   try {
+//     result = await Document.updateMany(
+//       { status: { $exists: false } }, // Only if it doesn't already exist
+//       { $set: { active: false } }   // Set default or desired value
+//     );
+//     res.status(200).json({ message: 'Documents updated' });
+//   } catch (err) {
+//     console.error('Login error:', err.message);
+//     res.status(500).json({ message: 'Server error' });
+//   }
+// }
+
 
 module.exports.createAlbum = async (req, res) => {
     const userId = req.userId;

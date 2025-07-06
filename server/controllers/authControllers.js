@@ -4,38 +4,38 @@ const bcrypt = require('bcrypt');
 
 
 module.exports.signup_user = async (req, res) => {
-    const username = req.body.username;
-    const name = req.body.name;
-    const password = req.body.password;
+  const username = req.body.username;
+  const name = req.body.name;
+  const password = req.body.password;
 
-    try {
-        // Check if user already exists
-        const existingUser = await User.findOne({ username });
-        console.log("Existing user:", existingUser);
-        if (existingUser) return res.status(400).json({ message: 'Username already exists' });
+  try {
+    // Check if user already exists
+    const existingUser = await User.findOne({ username });
+    console.log("Existing user:", existingUser);
+    if (existingUser) return res.status(400).json({ message: 'Username already exists' });
 
-        // Create and save new user
-        const newUser = new User({ name, username, password });
-        await newUser.save();
+    // Create and save new user
+    const newUser = new User({ name, username, password });
+    await newUser.save();
 
-        // Generate JWT token
-        const token = jwt.sign({ userId: newUser._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+    // Generate JWT token
+    const token = jwt.sign({ userId: newUser._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
-        res.status(201).json({ token, message: 'SignUp successful' });
-    } catch (err) {
-        console.error('Signup error:', err.message);
-        res.status(500).json({ message: 'Server error' });
-    }
+    res.status(201).json({ token, message: 'SignUp successful' });
+  } catch (err) {
+    console.error('Signup error:', err.message);
+    res.status(500).json({ message: 'Server error' });
+  }
 }
 
 
 
 module.exports.login_user = async (req, res) => {
-    // console.log(req.body);
-    const username = req.body.username;
-    const password = req.body.password;
+  // console.log(req.body);
+  const username = req.body.username;
+  const password = req.body.password;
 
-    try {
+  try {
     // 1. Find user
     const user = await User.findOne({ username });
     if (!user) return res.status(401).json({ message: 'Invalid username or password' });

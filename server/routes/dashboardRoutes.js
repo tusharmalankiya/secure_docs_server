@@ -28,4 +28,8 @@ router.put('/update-docs-order', verifyToken, dashboardControllers.updateDocsOrd
 router.delete('/delete-album', verifyToken, dashboardControllers.deleteAlbum);
 router.delete('/delete-album-doc', verifyToken, dashboardControllers.deleteAlbumDoc);
 
+
+//dev
+// router.get("/updatemany", dashboardControllers.updatemany);
+
 module.exports = router;
