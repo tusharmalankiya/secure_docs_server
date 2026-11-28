@@ -39,6 +39,11 @@ app.use(express.json());
 // }
 // app.use("/assets", express.static(assetsDir));
 
+app.use(express.static(
+  path.join(__dirname, "../client/build")
+));
+
+
 // cookieParser to parse cookies
 app.use(cookieParser());
 
@@ -46,6 +51,11 @@ app.use(cookieParser());
 app.use("/api/secure-docs", commonRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.get("/{*splat}", (req, res) => {
+  res.sendFile(
+    path.join(__dirname, "../client/build/index.html")
+  );
+});
 
 app.use((req, res) => {
     res.status(404).json({ error: "Route not found" });
