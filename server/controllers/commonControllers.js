@@ -36,7 +36,7 @@ exports.getDocumentStructure = async (req, res) => {
 
 exports.getSinglePageImage = async (req, res) => {
   const { docId, folderName, pageNumber } = req.params;
-
+  
   try {
     const imagePath = path.join(
       __dirname,
