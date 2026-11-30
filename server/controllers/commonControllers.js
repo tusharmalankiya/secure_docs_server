@@ -1,6 +1,7 @@
-const fs = require('fs');
-const path = require('path');
+// const fs = require('fs');
+// const path = require('path');
 const Document = require("./../models/Document");
+const File = require('../models/File');
 
 exports.getDocumentStructure = async (req, res) => {
   const { docId } = req.params;
@@ -9,22 +10,27 @@ exports.getDocumentStructure = async (req, res) => {
     const doc = await Document.findOne({ secureLink: docId, active: true }).select('filesInfo');
     if (!doc) return res.status(404).json({ error: 'Document not found' });
 
-    const basePath = path.join(__dirname, `../assets/converted/${docId}`);
+    // const basePath = path.join(__dirname, `../assets/converted/${docId}`);
     const result = {};
 
     for (const folder of doc.filesInfo) {
-      const folderPath = path.join(basePath, folder);
+      // const folderPath = path.join(basePath, folder);
 
-      if (fs.existsSync(folderPath)) {
-        const files = fs.readdirSync(folderPath)
-          .filter(f => f.match(/^page-\d+\.jpg$/i))  // only page-X.jpg
-          .sort(); // optional
+      // if (fs.existsSync(folderPath)) {
+      //   const files = fs.readdirSync(folderPath)
+      //     .filter(f => f.match(/^page-\d+\.jpg$/i))  // only page-X.jpg
+      //     .sort(); // optional
 
-        result[folder] = files.length;
-      } else {
-        result[folder] = 0;
-      }
+      //   result[folder] = files.length;
+      // } else {
+      //   result[folder] = 0;
+      // }
+      const filesCount = await File.countDocuments({fileName: folder, secureLink: docId});
+      result[folder] = filesCount;
+      // console.log(filesCount);
     }
+
+    // console.log(result);
 
     res.json({ folders: result });
     
@@ -38,17 +44,22 @@ exports.getSinglePageImage = async (req, res) => {
   const { docId, folderName, pageNumber } = req.params;
   
   try {
-    const imagePath = path.join(
-      __dirname,
-      `../assets/converted/${docId}/${folderName}/page-${pageNumber}.jpg`
-    );
+    // const imagePath = path.join(
+    //   __dirname,
+    //   `../assets/converted/${docId}/${folderName}/page-${pageNumber}.jpg`
+    // );
 
-    if (!fs.existsSync(imagePath)) {
-      return res.status(404).json({ error: 'Page not found' });
-    }
+    // if (!fs.existsSync(imagePath)) {
+    //   return res.status(404).json({ error: 'Page not found' });
+    // }
 
-    const buffer = fs.readFileSync(imagePath);
-    const base64 = buffer.toString('base64');
+    // const buffer = fs.readFileSync(imagePath);
+    // const base64 = buffer.toString('base64');
+
+    const file = await File.findOne({ secureLink: docId, fileName: folderName, pageNumber: pageNumber }).select('fileData');
+
+    const base64 = file.fileData.toString('base64');
+    // console.log("data fetched from database");
 
     return res.json({ base64 }); // Frontend will do: new Image().src = `data:image/jpeg;base64,...`
   } catch (err) {

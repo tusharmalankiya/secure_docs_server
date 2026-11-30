@@ -4,6 +4,7 @@ const fsp = require("fs").promises;
 const sharp = require("sharp");
 const { promisify } = require("util");
 const { exec } = require("child_process");
+const File = require("../models/File");
 
 const execAsync = promisify(exec);
 
@@ -83,7 +84,29 @@ const convertFiles = async (
         await addWatermark(imgPath);
       }
 
-      await fsp.unlink(input);
+      // New files
+      const new_files = (await fsp.readdir(outputDir)).filter((file) =>
+        file.endsWith(".jpg"),
+      );
+
+      for (const file of new_files) {
+        const pageNumber = Number(file.split("-")[1].split(".")[0])
+        const filePath = path.join(outputDir, file);
+        const fileData = fs.readFileSync(filePath);
+        const fileDoc = new File({
+          secureLink: secureLink,
+          fileName: fileName,
+          pageNumber: pageNumber,
+          fileData: fileData
+        });
+
+        await fileDoc.save();
+        console.log(`page-${pageNumber} of file ${fileName} saved`);
+      }
+
+      // await fsp.unlink(input);
+      // await fsp.rm(outputDir, { recursive: true, force: true });
+
       console.log(`Deleted original file: ${fileName}`);
     } catch (err) {
       console.error("Error during PDF conversion:", err.message);
@@ -98,7 +121,18 @@ const convertFiles = async (
 
       await addWatermark(outputImagePath);
 
-      await fsp.unlink(input);
+      const fileData = fs.readFileSync(outputImagePath);
+      const fileDoc = new File({
+        secureLink: secureLink,
+        fileName: fileName,
+        pageNumber: 1,
+        fileData: fileData
+      });
+
+      await fileDoc.save();
+      console.log(`page-${pageNumber} of file ${fileName} saved`);
+
+      
       console.log(`Deleted original image: ${fileName}`);
     } catch (err) {
       console.error("Error during image conversion:", err.message);
@@ -106,6 +140,8 @@ const convertFiles = async (
   } else {
     console.warn(`Unsupported file type for: ${fileName}`);
   }
+  await fsp.unlink(input);
+  await fsp.rm(outputDir, { recursive: true, force: true });
 };
 
 module.exports = convertFiles;

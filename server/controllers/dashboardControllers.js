@@ -1,9 +1,10 @@
 const convertFiles = require("./../services/convertDocuments");
 const Document = require("./../models/Document");
 const crypto = require('crypto');
-const fs = require('fs');
+// const fs = require('fs');
 const path = require('path');
-const fsp = require('fs').promises;
+const File = require("../models/File");
+// const fsp = require('fs').promises;
 
 
 // controller function for getting the dashboard page
@@ -39,11 +40,11 @@ module.exports.createAlbum = async (req, res) => {
         // Generate secure share token
         const secureLink = crypto.randomBytes(12).toString('hex');
 
-        filesInfo.forEach(element => {
-            convertFiles(element.storedName, secureLink);
+        filesInfo.forEach(async (element) => {
+            await convertFiles(element.storedName, secureLink);
         });
 
-        
+
         const folderNames = filesInfo.map(file => file.storedName);
         // save to the database
 
@@ -128,11 +129,15 @@ module.exports.deleteAlbumDoc = async (req, res) => {
             return res.status(404).json({ message: 'Album not found' });
         }
         // delete files from the server
-        const albumPath = `./assets/converted/${secureLink}/${DocName}`;
-        deleteFolder(albumPath);
+        // const albumPath = `./assets/converted/${secureLink}/${DocName}`;
+        // deleteFolder(albumPath);
 
         doc.filesInfo = doc.filesInfo.filter(docFile => docFile !== DocName);
         await doc.save();
+
+        // delete file from the database
+        const FilesDoc = await File.deleteMany({ secureLink: secureLink, fileName: DocName });
+        // console.log(FilesDoc);
 
         console.log("Album Doc deleted successfully:", doc);
         return res.status(200).json({ message: 'Album Doc deleted successfully', doc: doc });
@@ -149,8 +154,8 @@ module.exports.deleteAlbum = async (req, res) => {
 
     try {
         // delete the files from the server
-        const albumPath = `./assets/converted/${secureLink}`;
-        deleteFolder(albumPath);
+        // const albumPath = `./assets/converted/${secureLink}`;
+        // deleteFolder(albumPath);
 
         // delete the album from the database
         const doc = await Document.findOneAndDelete({ secureLink: secureLink });
@@ -158,6 +163,14 @@ module.exports.deleteAlbum = async (req, res) => {
             return res.status(200).json({ message: 'Album not found' });
         }
         console.log("Album deleted successfully:", doc);
+
+        //delete files from the database
+        const filesDoc = await File.deleteMany({ secureLink: secureLink });
+        if (!filesDoc) {
+            console.log(`files for lik ${secureLink} not found`);
+        }
+        console.log(`files deleted for the link ${secureLink}`);
+
         return res.status(200).json({ message: 'Album deleted successfully' });
     }
     catch (err) {
@@ -184,8 +197,8 @@ module.exports.uploadDocuments = async (req, res) => {
             path: file.path
         }));
 
-        filesInfo.forEach(element => {
-            convertFiles(element.storedName, secureLink);
+        filesInfo.forEach(async (element) => {
+            await convertFiles(element.storedName, secureLink);
         });
 
         const folderNames = filesInfo.map(file => file.storedName);
@@ -232,26 +245,28 @@ module.exports.updateDocsOrder = async (req, res) => {
 
 module.exports.getConvertedDoc = async (req, res) => {
     const { secureLink, docName } = req.params;
-    const docPath = path.join(__dirname, `../assets/converted/${secureLink}/${docName}`);
+    // const docPath = path.join(__dirname, `../assets/converted/${secureLink}/${docName}`);
 
     try {
-        const files = await fsp.readdir(docPath);
-        const imageFiles = files.filter(file => file.endsWith('.jpg') || file.endsWith('.jpeg') || file.endsWith('.png') || file.endsWith('.webp') || file.endsWith('.tiff'))
-                                .sort((a, b) => {
-                                    const pageNumA = parseInt(a.match(/page-(\d+)\.jpg/)?.[1] || 0);
-                                    const pageNumB = parseInt(b.match(/page-(\d+)\.jpg/)?.[1] || 0);
-                                    return pageNumA - pageNumB;
-                                });
+        // const files = await fsp.readdir(docPath);
+        // const imageFiles = files.filter(file => file.endsWith('.jpg') || file.endsWith('.jpeg') || file.endsWith('.png') || file.endsWith('.webp') || file.endsWith('.tiff'))
+        //     .sort((a, b) => {
+        //         const pageNumA = parseInt(a.match(/page-(\d+)\.jpg/)?.[1] || 0);
+        //         const pageNumB = parseInt(b.match(/page-(\d+)\.jpg/)?.[1] || 0);
+        //         return pageNumA - pageNumB;
+        //     });
 
-        if (imageFiles.length === 0) {
-            return res.status(404).json({ message: 'No preview available for this document.' });
-        }
+        // if (imageFiles.length === 0) {
+        //     return res.status(404).json({ message: 'No preview available for this document.' });
+        // }
+
+        const imageFiles = await File.find({secureLink: secureLink, fileName: docName}).sort({pageNumber: 1});
 
         const imageDataPromises = imageFiles.map(async (file) => {
-            const filePath = path.join(docPath, file);
-            const imageBuffer = await fsp.readFile(filePath);
-            const mimeType = `image/${path.extname(file).substring(1)}`; // e.g., image/jpeg
-            return `data:${mimeType};base64,${imageBuffer.toString('base64')}`;
+            // const filePath = path.join(docPath, file);
+            // const imageBuffer = await fsp.readFile(filePath);
+            const mimeType = `image/${path.extname(file.fileName).substring(1)}`; // e.g., image/jpeg
+            return `data:${mimeType};base64,${file.fileData.toString('base64')}`;
         });
 
         const imageData = await Promise.all(imageDataPromises);
@@ -270,40 +285,40 @@ module.exports.getConvertedDoc = async (req, res) => {
 
 // Update active status of an album
 module.exports.updateActiveStatus = async (req, res) => {
-  const { secureLink, active } = req.body;
+    const { secureLink, active } = req.body;
 
-  if (typeof secureLink !== "string" || typeof active !== "boolean") {
-    return res.status(400).json({ message: "Invalid input" });
-  }
-
-  try {
-    const updatedAlbum = await Document.findOneAndUpdate(
-      { secureLink },
-      { active },
-      { new: true } // Return updated document
-    );
-
-    if (!updatedAlbum) {
-      return res.status(404).json({ message: "Album not found" });
+    if (typeof secureLink !== "string" || typeof active !== "boolean") {
+        return res.status(400).json({ message: "Invalid input" });
     }
 
-    return res.status(200).json({
-      message: "Album status updated successfully",
-      active: updatedAlbum.active,
-    });
-  } catch (err) {
-    console.error("Error toggling album status:", err);
-    return res.status(500).json({ message: "Internal server error" });
-  }
+    try {
+        const updatedAlbum = await Document.findOneAndUpdate(
+            { secureLink },
+            { active },
+            { new: true } // Return updated document
+        );
+
+        if (!updatedAlbum) {
+            return res.status(404).json({ message: "Album not found" });
+        }
+
+        return res.status(200).json({
+            message: "Album status updated successfully",
+            active: updatedAlbum.active,
+        });
+    } catch (err) {
+        console.error("Error toggling album status:", err);
+        return res.status(500).json({ message: "Internal server error" });
+    }
 };
 
 
-const deleteFolder = (path) => {
-    if (fs.existsSync(path)) {
-        fs.rmSync(path, { recursive: true });
-        console.log(`Album folder deleted: ${path}`);
-    }
-    else {
-        console.log(`Album folder not found: ${path}`);
-    }
-}
+// const deleteFolder = (path) => {
+//     if (fs.existsSync(path)) {
+//         fs.rmSync(path, { recursive: true });
+//         console.log(`Album folder deleted: ${path}`);
+//     }
+//     else {
+//         console.log(`Album folder not found: ${path}`);
+//     }
+// }
