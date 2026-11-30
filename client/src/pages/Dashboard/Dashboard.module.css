@@ -115,9 +115,11 @@
 }
 
 .buttonGroup {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  flex-wrap: wrap;
+  text-align: center;
+  /* flex-wrap: wrap; */
 }
 
 .viewBtn,
@@ -245,4 +247,12 @@
 button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+
+@media (max-width: 549px){
+  .buttonGroup {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 }
