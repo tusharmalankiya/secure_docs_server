@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import styles from './Signup.module.css';
 import { useNavigate } from 'react-router-dom';
 import { signUpAPI } from '../../utils/APIs';
+import { useAuth } from '../../contexts/AuthContext';
 
 const Signup = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({ name: '', username: '', password: '' });
   const [error, setError] = useState('');
+  const { login, storeAccess, storeRole } = useAuth();
 
   const handleChange = e => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -27,6 +29,9 @@ const Signup = () => {
       if (!res.ok) throw new Error(data.message || 'Signup failed');
 
       localStorage.setItem('token', data.token);
+      login(data.token);
+      storeAccess(data.access);
+      storeRole(data.role);
       navigate('/dashboard/');
     } catch (err) {
       setError(err.message);

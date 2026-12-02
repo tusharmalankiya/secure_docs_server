@@ -12,3 +12,6 @@ export const updateActiveStatusAPI = `${server}/api/dashboard/update-active-stat
 export const uploadDocumentsAPI = `${server}/api/dashboard/upload-documents`;
 export const updateDocsOrderAPI = `${server}/api/dashboard/update-docs-order`;
 export const getConvertedDocAPI = `${server}/api/dashboard/get-converted-doc`;
+export const getInactiveAccountsAPI = `${server}/api/dashboard/get-inactive-accounts`;
+export const activateAccountAPI = `${server}/api/dashboard/activate-account`;
+export const deleteAccountAPI = `${server}/api/dashboard/delete-account`;

@@ -4,8 +4,68 @@ const crypto = require('crypto');
 // const fs = require('fs');
 const path = require('path');
 const File = require("../models/File");
+const User = require("../models/User");
 // const fsp = require('fs').promises;
 
+
+module.exports.getInactiveAccounts = async (req, res) =>{
+    const role = req.role;
+    try{
+        if(role !== 'admin'){
+            return res.status(401).json({message: "access denied"});
+        }
+        const users = await User.find({role: 'user', active: false}).select('username');
+
+        if(!users || users.length === 0){
+            return res.status(404).json({message: 'no users found'});
+        }
+        return res.status(200).json(users);
+
+    }catch(err){
+        console.log(err);
+        return res.status(500).json({ message: 'Server error' });
+
+    }
+}
+
+module.exports.activateAccount = async (req, res) =>{
+    const username = req.body.username;
+    console.log(req.body);
+    try{
+        if(req.role !== 'admin'){
+            return res.status(401).json({message: "access denied"});
+        }
+        const user =  await User.findOneAndUpdate({username: username}, {active: true});
+
+        if(!user){
+            res.status(404).json({message: `user ${username} not found`});
+        }
+        // console.log(`activating user ${username}`);
+        return res.status(200).json({message: `user ${username} activated`});
+    }catch(err){
+        console.log(err);
+        return res.status(500).json({ message: 'Server error' });
+    }
+}
+module.exports.deleteAccount = async (req, res) =>{
+    const username = req.body.username;
+    console.log(req.body);
+    try{
+        if(req.role !== 'admin'){
+            return res.status(401).json({message: "access denied"});
+        }
+        const user =  await User.findOneAndDelete({username: username});
+
+        if(!user){
+            res.status(404).json({message: `user ${username} not found`});
+        }
+        console.log(`user ${username} deleted`);
+        return res.status(200).json({message: `user ${username} deleted`});
+    }catch(err){
+        console.log(err);
+        return res.status(500).json({ message: 'Server error' });
+    }
+}
 
 // controller function for getting the dashboard page
 module.exports.getDashboardPage = (req, res) => {

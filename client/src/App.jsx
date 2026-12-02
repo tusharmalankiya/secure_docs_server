@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import './App.css';
 import Dashboard from './pages/Dashboard/Dashboard';
 import RequireAuth from './components/RequireAuth';
@@ -10,12 +10,14 @@ import NotFound from './pages/NotFound/NotFound';
 import DocsPage from './pages/DocsPage/DocsPage';
 import CreateAlbum from './pages/Dashboard/pages/CreateAlbum/CreateAlbum';
 import EditAlbum from './pages/Dashboard/pages/EditAlbum/EditAlbum';
+import Activation from './pages/Activation/Activation';
+import ActivateUsers from './pages/Dashboard/pages/ActivateUsers/ActivateUsers';
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* <Route path="/" element={<Home />} /> */}
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/view/docs/:docId" element={<DocsPage />} />
         <Route path="/dashboard" element={<AuthLayout />}>
           <Route
@@ -42,9 +44,18 @@ function App() {
               </RequireAuth>
             }
           />
-
+          {/* <Route
+            path="activate-users"
+            element={
+              <RequireAuth>
+                <ActivateUsers />
+              </RequireAuth>
+            }
+          /> */}
+          <Route path='activate-users' element={<ActivateUsers />} />
           <Route path="signup" element={<Signup />} />
           <Route path='login' element={<Login />} />
+          <Route path='activation' element={<Activation />} />
         </Route>
         <Route path="*" element={<NotFound />} />
 

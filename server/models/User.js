@@ -3,6 +3,13 @@ const bcrypt = require("bcrypt");
 
 const userSchema = new mongoose.Schema(
     {
+        fullname:{
+            type: String,
+            maxLength: [30, "Full name should not exceed more than 20 characters"],
+            required: [true, "please enter fullname"],
+            trim: true,
+        },
+
         username: {
             type: String,
             required: [true, "please enter username"],
@@ -16,6 +23,18 @@ const userSchema = new mongoose.Schema(
             required: [true, "please enter a password"],
             // minLength: [8, "please enter at least 8 characters"],
         },
+
+        role:{
+            type: String,
+            required: true,
+            default: 'user'
+        },
+        
+        active: {
+            type: Boolean,
+            required: true,
+            default: false,
+        }
     },
     { timestamps: true }
 );
@@ -28,6 +47,19 @@ userSchema.pre("save", async function (next) {
     // console.log(this);
     next();
 });
+
+userSchema.post("validate", function(error, doc, next){
+    // console.log(Object.entries(error.errors)[0].);
+    if(error.name === 'ValidationError'){
+        for (const [field, err] of Object.entries(error.errors)){
+            if(field === 'fullname'){
+                error.fullnameError = err.message;
+                break;
+            }
+        }
+    }
+    next(error);
+})
 
 // userSchema.statics.login = async function (username, password) {
 //     const user = await this.findOne({ username });

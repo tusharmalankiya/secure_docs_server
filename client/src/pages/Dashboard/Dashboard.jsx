@@ -2,12 +2,14 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { getAlbumsAPI, deleteAlbumAPI, updateActiveStatusAPI } from "../../utils/APIs";
 import styles from './Dashboard.module.css';
+import { useAuth } from "../../contexts/AuthContext";
 
 const Dashboard = () => {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [albums, setAlbums] = useState([]);
   const [loading, setLoading] = useState(false);
+  const {role} = useAuth();
 
   // Get albums from server
   const getAlbums = async () => {
@@ -112,6 +114,12 @@ const Dashboard = () => {
 
   return (
     <>
+       {role === 'admin' && <button
+        className={styles.button}
+        onClick={() => window.location.href = '/dashboard/activate-users'}
+      >
+        Activate Users
+      </button>}
       <button
         className={styles.button}
         onClick={() => window.location.href = '/dashboard/create-album'}

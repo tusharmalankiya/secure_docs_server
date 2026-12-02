@@ -14,6 +14,10 @@ const verifyToken = (req, res, next) => {
     const decoded = jwt.verify(token, JWT_SECRET);
     // console.log(decoded);
     req.userId = decoded.userId; // make userId available to route
+    req.role = decoded.role;
+    if(!decoded.access){
+      return res.status(401).json({message: 'user access denied'});
+    }
     next();
   } catch (err) {
     res.status(403).json({ message: 'Invalid or expired token' });

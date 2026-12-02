@@ -5,7 +5,7 @@ import { loginAPI } from '../../utils/APIs';
 import { useAuth } from '../../contexts/AuthContext';
 
 const Login = () => {
-    const { login } = useAuth();
+    const { login, storeAccess, storeRole } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
     const from = location.state?.from?.pathname || "/dashboard/";
@@ -45,8 +45,13 @@ const Login = () => {
 
             // localStorage.setItem('token', data.token);
             login(data.token);
+
+            // console.log(data);
+            storeAccess(data.access);
+            storeRole(data.role);
             navigate(from, { replace: true });
         } catch (err) {
+            console.log(err);
             setError(err.message);
         } finally {
             console.log('Login attempt:', formData);

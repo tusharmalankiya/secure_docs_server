@@ -4,6 +4,9 @@ const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
+  const [access, setAccess] = useState(!!JSON.parse(localStorage.getItem("access")));
+  const [role, setRole] = useState(localStorage.getItem('role'));
+
 
   const login = (token) => {
     localStorage.setItem("token", token);
@@ -12,11 +15,25 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("access");
     setIsLoggedIn(false);
+    setAccess(false);
+    localStorage.removeItem("role");
+    setRole(null);
   };
 
+  const storeAccess = (status) =>{
+    localStorage.setItem("access", JSON.stringify(status));
+    setAccess(status);
+  }
+
+  const storeRole = (pos) =>{
+    localStorage.setItem("role", pos);
+    setRole(pos);
+  }
+
   return (
-    <AuthContext.Provider value={{ isLoggedIn, login, logout }}>
+    <AuthContext.Provider value={{ isLoggedIn, login, logout, access, storeAccess, role, storeRole }}>
       {children}
     </AuthContext.Provider>
   );
