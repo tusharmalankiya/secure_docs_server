@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useEffect, useState } from "react";
+import "./activation.css";
 
 const Activation = () =>{
     const { access } = useAuth();
@@ -17,8 +18,10 @@ const Activation = () =>{
 
     if(loading) return 'loading';
 
-    return(
-        <h1>Your account activation is pending.</h1>
+    return(<>
+        <h2 className="pending-msg">Your account is awaiting admin approval.</h2>
+        <h2 className="pending-msg">For security reasons, your account will be activated within 24 hours once the approval process is complete.</h2>
+    </>
     )
 }
 

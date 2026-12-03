@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import styles from './Signup.module.css';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { signUpAPI } from '../../utils/APIs';
 import { useAuth } from '../../contexts/AuthContext';
 
@@ -9,6 +9,18 @@ const Signup = () => {
   const [formData, setFormData] = useState({ name: '', username: '', password: '' });
   const [error, setError] = useState('');
   const { login, storeAccess, storeRole } = useAuth();
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const location = useLocation();
+  const from = location.state?.from?.pathname || "/dashboard/";
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (token) {
+      navigate("/dashboard/", { replace: true });
+    } else {
+      setCheckingAuth(false); // User is not logged in, show login form
+    }
+  }, [navigate]);
 
   const handleChange = e => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -16,6 +28,7 @@ const Signup = () => {
 
   const handleSubmit = async e => {
     e.preventDefault();
+    setCheckingAuth(true);
 
     try {
       const res = await fetch(`${signUpAPI}`, {
@@ -32,11 +45,18 @@ const Signup = () => {
       login(data.token);
       storeAccess(data.access);
       storeRole(data.role);
-      navigate('/dashboard/');
+      // navigate('/dashboard/');
+      navigate(from, { replace: true });
     } catch (err) {
       setError(err.message);
+    } finally {
+      setCheckingAuth(false);
     }
   };
+
+  if (checkingAuth) {
+    return <div>Loading...</div>; // Or a spinner
+  }
 
   return (
     <div className={styles.container}>

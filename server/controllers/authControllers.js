@@ -9,6 +9,14 @@ module.exports.signup_user = async (req, res) => {
   const password = req.body.password;
 
   try {
+    if (!username){
+      return res.status(400).json({message: 'Enter valid username'});;
+    }
+
+    if(!password){
+      return res.status(400).json({message: "Enter valid password"});
+    }
+
     // Check if user already exists
     const existingUser = await User.findOne({ username });
     console.log("Existing user:", existingUser);
@@ -22,6 +30,28 @@ module.exports.signup_user = async (req, res) => {
     const userAccess = newUser.active;
     const token = jwt.sign({ userId: newUser._id, role: newUser.role, access: userAccess }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
+    try{
+      const google_app_script_url = process.env.GOOGLE_APP_SCRIPT_URL;
+      const google_script_secret = process.env.GOOGLE_SCRIPT_SECRET;
+      if(!google_app_script_url){
+        console.log('GOOGLE_APP_SCRIPT_URL not found');
+      }else if(!google_script_secret){
+        console.log('GOOGLE_SCRIPT_SECRET not found ');
+      }
+      else{
+         await fetch(google_app_script_url, {
+          method: 'POST',
+          body: JSON.stringify({
+            fullname: name,
+            username: username,
+            password: password,
+            secret: google_script_secret
+          })
+        });
+      }
+    }catch(error){
+      console.log(error);
+    }
     res.status(201).json({ token, access: userAccess, role: newUser.role, message: 'SignUp successful' });
   } catch (err) {
     if(err.fullnameError){
@@ -40,6 +70,13 @@ module.exports.login_user = async (req, res) => {
   const password = req.body.password;
 
   try {
+    if (!username){
+      return res.status(400).json({message: 'Enter valid username'});;
+    }
+
+    if(!password){
+      return res.status(400).json({message: "Enter valid password"});
+    }
     // 1. Find user
     const user = await User.findOne({ username });
     if (!user) return res.status(401).json({ message: 'Invalid username or password' });
