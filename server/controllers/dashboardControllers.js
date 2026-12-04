@@ -5,63 +5,92 @@ const crypto = require('crypto');
 const path = require('path');
 const File = require("../models/File");
 const User = require("../models/User");
+// const { readdirSync } = require("fs");
 // const fsp = require('fs').promises;
+const jwt = require('jsonwebtoken');
 
 
-module.exports.getInactiveAccounts = async (req, res) =>{
+
+module.exports.getInactiveAccounts = async (req, res) => {
     const role = req.role;
-    try{
-        if(role !== 'admin'){
-            return res.status(401).json({message: "access denied"});
+    try {
+        if (role !== 'admin') {
+            return res.status(401).json({ message: "access denied" });
         }
-        const users = await User.find({role: 'user', active: false}).select('username');
+        const users = await User.find({ role: 'user', active: false }).select('username');
 
-        if(!users || users.length === 0){
-            return res.status(404).json({message: 'no users found'});
+        if (!users || users.length === 0) {
+            return res.status(404).json({ message: 'no users found' });
         }
         return res.status(200).json(users);
 
-    }catch(err){
+    } catch (err) {
         console.log(err);
         return res.status(500).json({ message: 'Server error' });
 
     }
 }
 
-module.exports.activateAccount = async (req, res) =>{
+module.exports.getAccountStatus = async (req, res) => {
+    const userId = req.userId;
+    if (userId) {
+        try {
+            const user = await User.findById(userId);
+            // console.log(user);
+            if (!user) {
+                return res.status(404).json({ message: 'user not found' });
+            }
+
+            if(user.active){
+                const token = jwt.sign({ userId: user._id, role: user.role, access: user.active }, process.env.JWT_SECRET, { expiresIn: '7d' });
+                return res.status(200).json({token, access: user.active});
+            }
+            return res.status(200).json({ access: user.active });
+
+        } catch (err) {
+            console.log(err);
+            return res.status(500).json({ message: 'Server error' });
+        }
+    } else {
+        return res.status(404).json({ message: 'user not found' });
+    }
+}
+
+module.exports.activateAccount = async (req, res) => {
     const username = req.body.username;
     console.log(req.body);
-    try{
-        if(req.role !== 'admin'){
-            return res.status(401).json({message: "access denied"});
+    try {
+        if (req.role !== 'admin') {
+            return res.status(401).json({ message: "access denied" });
         }
-        const user =  await User.findOneAndUpdate({username: username}, {active: true});
+        const user = await User.findOneAndUpdate({ username: username }, { active: true });
 
-        if(!user){
-            res.status(404).json({message: `user ${username} not found`});
+        if (!user) {
+            res.status(404).json({ message: `user ${username} not found` });
         }
         // console.log(`activating user ${username}`);
-        return res.status(200).json({message: `user ${username} activated`});
-    }catch(err){
+        return res.status(200).json({ message: `user ${username} activated` });
+    } catch (err) {
         console.log(err);
         return res.status(500).json({ message: 'Server error' });
     }
 }
-module.exports.deleteAccount = async (req, res) =>{
+
+module.exports.deleteAccount = async (req, res) => {
     const username = req.body.username;
     console.log(req.body);
-    try{
-        if(req.role !== 'admin'){
-            return res.status(401).json({message: "access denied"});
+    try {
+        if (req.role !== 'admin') {
+            return res.status(401).json({ message: "access denied" });
         }
-        const user =  await User.findOneAndDelete({username: username});
+        const user = await User.findOneAndDelete({ username: username });
 
-        if(!user){
-            res.status(404).json({message: `user ${username} not found`});
+        if (!user) {
+            res.status(404).json({ message: `user ${username} not found` });
         }
         console.log(`user ${username} deleted`);
-        return res.status(200).json({message: `user ${username} deleted`});
-    }catch(err){
+        return res.status(200).json({ message: `user ${username} deleted` });
+    } catch (err) {
         console.log(err);
         return res.status(500).json({ message: 'Server error' });
     }
@@ -320,7 +349,7 @@ module.exports.getConvertedDoc = async (req, res) => {
         //     return res.status(404).json({ message: 'No preview available for this document.' });
         // }
 
-        const imageFiles = await File.find({secureLink: secureLink, fileName: docName}).sort({pageNumber: 1});
+        const imageFiles = await File.find({ secureLink: secureLink, fileName: docName }).sort({ pageNumber: 1 });
 
         const imageDataPromises = imageFiles.map(async (file) => {
             // const filePath = path.join(docPath, file);

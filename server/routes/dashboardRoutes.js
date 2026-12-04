@@ -18,6 +18,7 @@ router.get("/get-converted-doc/:secureLink/:docName", verifyToken, dashboardCont
 router.get("/get-inactive-accounts", verifyToken, dashboardControllers.getInactiveAccounts);
 router.post('/activate-account', verifyToken, dashboardControllers.activateAccount);
 router.post('/delete-account', verifyToken, dashboardControllers.deleteAccount);
+router.get('/get-account-status', verifyToken(true), dashboardControllers.getAccountStatus);
 
 // post routes: POST /api/dashboard
 router.post('/create-album', verifyToken, uploadMultipleFiles('files'), checkForAlbum, dashboardControllers.createAlbum);

@@ -1,5 +1,5 @@
 // import React, { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useNavigate } from 'react-router-dom';
 import styles from './AuthLayout.module.css';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -17,7 +17,9 @@ const AuthLayout = () => {
   return (
     <div className={styles.authWrapper}>
       <header className={styles.header}>
-        <h1>SecureServer</h1>
+        <Link to="/" >
+        <h2>SecureDocs</h2>
+        </Link>
           {isLoggedIn && <button className={styles.logoutButton} onClick={handleLogout}>Logout</button>}
 
       </header>

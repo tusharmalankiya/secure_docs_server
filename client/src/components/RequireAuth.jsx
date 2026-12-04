@@ -1,38 +1,43 @@
 // src/components/RequireAuth.js
-import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+// import { useEffect, useState } from "react";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 
 const RequireAuth = ({ children }) => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
     const location = useLocation();
-  const [checking, setChecking] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  // const [checking, setChecking] = useState(true);
+  // const [isAuthenticated, setIsAuthenticated] = useState(false);
   const { access } = useAuth();
 
-  useEffect(() => {
-    const token = localStorage.getItem("token");
+  const token = localStorage.getItem("token");
+  // useEffect(() => {
 
-    if (token) {
-      // navigate("/dashboard/");
-      if(!access){
-        navigate("/dashboard/activation", {replace: true});
-      }else{
-        setIsAuthenticated(true);
-      }
-    } else {
-      navigate("/dashboard/login", {
-        state: { from: location },
-        replace: true,
-      });
-    }
+  //   if (token) {
+  //     // navigate("/dashboard/");
+  //     setIsAuthenticated(true);
+  //     if(!access){
+  //       navigate("/dashboard/activation", {replace: true});
+  //     }
+  //   } else {
+  //     navigate("/dashboard/login", {
+  //       state: { from: location },
+  //       replace: true,
+  //     });
+  //   }
 
-    setChecking(false);
-  }, [navigate, location]);
+  //   setChecking(false);
+  // }, []);
 
-  if (checking) return <div>Loading...</div>;
+  if(!token) return <Navigate to="/dashboard/login" state={{from: location}} replace />
 
-  return isAuthenticated ? children : null;
+  if (!access && location.pathname !== "/dashboard/activation"){
+    return <Navigate to="/dashboard/activation" />
+  }
+  // if (checking) return <div>Loading...</div>;
+
+  // return isAuthenticated ? children : null;
+  return children;
 };
 
 export default RequireAuth;

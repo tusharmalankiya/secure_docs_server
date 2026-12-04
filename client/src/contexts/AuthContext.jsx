@@ -3,8 +3,11 @@ import { createContext, useContext, useState } from "react";
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
-  const [access, setAccess] = useState(!!JSON.parse(localStorage.getItem("access")));
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    const token = localStorage.getItem("token");
+    return Boolean(token && token !== "undefined" && token !== "null");
+  });
+  const [access, setAccess] = useState(() => localStorage.getItem("access") === 'true');
   const [role, setRole] = useState(localStorage.getItem('role'));
 
 
@@ -22,12 +25,12 @@ export const AuthProvider = ({ children }) => {
     setRole(null);
   };
 
-  const storeAccess = (status) =>{
+  const storeAccess = (status) => {
     localStorage.setItem("access", JSON.stringify(status));
     setAccess(status);
   }
 
-  const storeRole = (pos) =>{
+  const storeRole = (pos) => {
     localStorage.setItem("role", pos);
     setRole(pos);
   }
@@ -40,4 +43,3 @@ export const AuthProvider = ({ children }) => {
 };
 
 export const useAuth = () => useContext(AuthContext);
-    

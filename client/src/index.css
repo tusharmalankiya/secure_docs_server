@@ -35,6 +35,11 @@ code {
   -webkit-user-drag: none; */
 }
 
+a{
+  text-decoration: none;
+  color: inherit;
+}
+
 
 @media print {
   body {

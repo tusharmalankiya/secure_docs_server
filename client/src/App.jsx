@@ -55,7 +55,11 @@ function App() {
           <Route path='activate-users' element={<ActivateUsers />} />
           <Route path="signup" element={<Signup />} />
           <Route path='login' element={<Login />} />
-          <Route path='activation' element={<Activation />} />
+          <Route path='activation' element={
+            <RequireAuth>
+              <Activation />
+            </RequireAuth>
+            } />
         </Route>
         <Route path="*" element={<NotFound />} />
 

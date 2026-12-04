@@ -15,3 +15,4 @@ export const getConvertedDocAPI = `${server}/api/dashboard/get-converted-doc`;
 export const getInactiveAccountsAPI = `${server}/api/dashboard/get-inactive-accounts`;
 export const activateAccountAPI = `${server}/api/dashboard/activate-account`;
 export const deleteAccountAPI = `${server}/api/dashboard/delete-account`;
+export const getAccountStatusAPI = `${server}/api/dashboard/get-account-status`;
